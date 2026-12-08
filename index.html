@@ -463,7 +463,7 @@
                 <div class="bg-[#202f36] p-6 rounded-2xl border border-gray-800 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-2xl font-black text-white"><i class="fa-solid fa-ranking-star text-yellow-400"></i> Bảng Xếp Hạng Tuần</h2>
-                        <p id="leaderboard-subtitle" class="text-xs sm:text-sm text-gray-400 mt-1">Tự động reset vào 17:00 Chủ nhật hằng tuần • Cấp độ tối đa Lv.3600.</p>
+                        <p id="leaderboard-subtitle" class="text-xs sm:text-sm text-gray-400 mt-1">Tự động reset vào 17:00 Chủ nhật hằng tuần • Trên 5.000 XP nhận Rebirth • Max Lv.3600.</p>
                         <p id="leaderboard-reset-info" class="text-xs font-bold text-amber-300 mt-1.5"></p>
                     </div>
                     <span id="leaderboard-total-badge" class="px-3 py-1 rounded-full bg-gray-800 text-xs font-extrabold text-cyan-300">0 người dùng</span>
@@ -531,7 +531,7 @@
                     <div>
                         <h2 id="prof-username" class="text-xl font-black text-white">Học Sinh Chăm Chỉ</h2>
                         <p id="prof-role-badge" class="inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">Học sinh</p>
-                        <p class="text-xs text-cyan-300 font-mono font-bold mt-1.5">User ID: <span id="prof-userid">---</span></p>
+                        <p class="text-xs text-cyan-300 font-mono font-bold mt-1.5">User ID: <span id="prof-userid">---</span> • Rebirth: <span id="prof-rebirth" class="text-fuchsia-300">0</span></p>
                         <p id="prof-email" class="text-xs text-emerald-400 font-bold mt-1 break-all">Chương trình Tiếng Anh THCS Global Success</p>
                     </div>
                     <div class="grid grid-cols-3 gap-3 pt-4 border-t border-gray-800 text-center">
@@ -693,6 +693,7 @@
 
         const MAX_LEVEL = 3600;
         const XP_PER_LEVEL = 100;
+        const REBIRTH_XP_THRESHOLD = 5000;
 
         const USERS_STORAGE_KEY = 'english69_users_v1';
         const ACTIVE_USER_KEY = 'english69_active_user_v1';
@@ -743,16 +744,52 @@
                     const st = loadUserGameState(emailKey);
                     st.xp = 0;
                     st.level = 1;
+                    st.lastRebirthXpMark = 0;
                     localStorage.setItem(`english69_state_${emailKey}`, JSON.stringify(st));
                 });
                 if (currentUserEmail && users[currentUserEmail]) {
                     gameState.xp = 0;
                     gameState.level = 1;
+                    gameState.lastRebirthXpMark = 0;
                 }
                 localStorage.setItem(LEADERBOARD_SEASON_KEY, cycle.cycleId);
                 return true;
             }
             return false;
+        }
+
+        function grantLeaderboardRebirthIfEligible() {
+            if (!currentUserEmail) return null;
+
+            const currentXp = Number(gameState.xp || 0);
+            const currentRebirth = Number(gameState.rebirth || 0);
+            const lastMark = Number(gameState.lastRebirthXpMark || 0);
+            const nextThreshold = Math.max(REBIRTH_XP_THRESHOLD, lastMark + REBIRTH_XP_THRESHOLD);
+
+            if (currentXp > REBIRTH_XP_THRESHOLD && currentXp > nextThreshold) {
+                gameState.rebirth = currentRebirth + 1;
+                gameState.lastRebirthXpMark = nextThreshold;
+
+                if (!isTeacherAccount()) {
+                    gameState.coins = Number(gameState.coins || 0) + 100;
+                }
+
+                saveState();
+
+                if (typeof autoShareBadgeToFeed === "function") {
+                    autoShareBadgeToFeed(
+                        `Rebirth #${gameState.rebirth}`,
+                        `Đã tham gia Bảng xếp hạng với hơn ${REBIRTH_XP_THRESHOLD.toLocaleString('vi-VN')} XP và đạt Rebirth #${gameState.rebirth}!`
+                    );
+                }
+
+                return {
+                    rebirth: gameState.rebirth,
+                    xp: currentXp
+                };
+            }
+
+            return null;
         }
 
         function formatCompactNumber(num) {
@@ -1465,7 +1502,7 @@
                             ${roleBadge}
                             ${u.banned ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-600/30 text-red-300">⛔ Đã ban</span>` : ""}
                         </div>
-                        <p class="text-xs text-cyan-400 font-mono font-bold mt-0.5">User ID: ${u.userId}</p>
+                        <p class="text-xs text-cyan-400 font-mono font-bold mt-0.5">User ID: ${u.userId} • Rebirth: <span class="text-fuchsia-300">${Number(st.rebirth || 0)}</span></p>
                         <p class="text-xs text-gray-400 break-all">${u.email}</p>
                     </div>
                 </div>
@@ -1553,7 +1590,8 @@
 
         function renderLeaderboardView() {
             const didReset = enforceWeeklyLeaderboardReset();
-            if (didReset) updateHUD();
+            const rebirthReward = grantLeaderboardRebirthIfEligible();
+            if (didReset || rebirthReward) updateHUD();
 
             const listEl = document.getElementById('leaderboard-list');
             const totalBadge = document.getElementById('leaderboard-total-badge');
@@ -1571,8 +1609,8 @@
 
             if (subEl) {
                 subEl.innerText = isAdm
-                    ? `Quyền ADMIN: Bảng xếp hạng tự động reset sau 17:00 Chủ nhật hằng tuần • Max Lv.${MAX_LEVEL}.`
-                    : `Tự động reset vào 17:00 Chủ nhật hằng tuần • Cấp độ tối đa Lv.${MAX_LEVEL}.`;
+                    ? `Quyền ADMIN: Bảng xếp hạng reset sau 17:00 Chủ nhật • Trên 5.000 XP nhận Rebirth • Max Lv.${MAX_LEVEL}.`
+                    : `Tự động reset vào 17:00 Chủ nhật hằng tuần • Trên 5.000 XP nhận Rebirth • Max Lv.${MAX_LEVEL}.`;
             }
 
             const rows = Object.entries(users).map(([emailKey, u]) => {
@@ -1586,9 +1624,10 @@
                     banned: Boolean(u.banned),
                     banReason: u.banReason || "",
                     xp: xpVal,
-                    level: computeLevelFromXp(xpVal)
+                    level: computeLevelFromXp(xpVal),
+                    rebirth: Number(st.rebirth || 0)
                 };
-            }).sort((a, b) => (b.xp - a.xp) || (b.level - a.level));
+            }).sort((a, b) => (b.rebirth - a.rebirth) || (b.xp - a.xp) || (b.level - a.level));
 
             if (totalBadge) {
                 totalBadge.innerText = `${rows.length} người dùng`;
@@ -1611,6 +1650,10 @@
                         ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-500/20 text-purple-300">Giáo viên</span>`
                         : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300">Học sinh</span>`);
 
+                const rebirthBadge = r.rebirth > 0
+                    ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40"><i class="fa-solid fa-rotate"></i> Rebirth ${r.rebirth}</span>`
+                    : "";
+
                 const banBadge = r.banned
                     ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-600/30 text-red-300 border border-red-500/40">⛔ Đã ban</span>`
                     : "";
@@ -1631,6 +1674,7 @@
                                     <button onclick="openUserProfileModal('${r.emailKey}')" class="text-sm font-black text-white hover:text-cyan-300 underline decoration-dotted text-left">${r.username}</button>
                                     <span class="text-xs text-cyan-400 font-mono font-bold">${r.userId}</span>
                                     ${rolePill}
+                                    ${rebirthBadge}
                                     ${banBadge}
                                 </div>
                                 <p class="text-xs text-gray-400 mt-0.5">
@@ -1648,6 +1692,12 @@
                     </div>
                 `;
             }).join('');
+
+            if (rebirthReward) {
+                setTimeout(() => {
+                    alert(`🌀 Chúc mừng! Bạn đã tham gia Bảng xếp hạng với ${formatCompactNumber(rebirthReward.xp)} XP (> 5.000 XP) và nhận được Rebirth #${rebirthReward.rebirth}!`);
+                }, 80);
+            }
         }
 
         function getBoostRemainingMs(type, now = Date.now()) {
@@ -2404,7 +2454,8 @@
 
         function createDefaultState() {
             return {
-                currentGrade: 9, level: 1, xp: 0, streak: 0, lastStudyDate: null, coins: 60, hearts: 10, maxHearts: 10, shield: false,
+                currentGrade: 9, level: 1, xp: 0, rebirth: 0, lastRebirthXpMark: 0,
+                streak: 0, lastStudyDate: null, coins: 60, hearts: 10, maxHearts: 10, shield: false,
                 completedUnits: { 6: [], 7: [], 8: [], 9: [], custom: [] },
                 customUnits: [],
                 sharedBadges: [],
@@ -2419,6 +2470,8 @@
             const parsed = raw ? JSON.parse(raw) : createDefaultState();
             const merged = { ...createDefaultState(), ...parsed, boosts: { ...createDefaultState().boosts, ...(parsed.boosts || {}) } };
             merged.level = computeLevelFromXp(merged.xp);
+            merged.rebirth = Number(merged.rebirth || 0);
+            merged.lastRebirthXpMark = Number(merged.lastRebirthXpMark || 0);
             return merged;
         }
 
@@ -2457,6 +2510,9 @@
 
             const timersBox = document.getElementById('hud-boost-timers');
             const badges = [];
+            if (Number(gameState.rebirth || 0) > 0) {
+                badges.push(`<span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40 text-[11px]"><i class="fa-solid fa-rotate"></i> R${gameState.rebirth}</span>`);
+            }
             if (boosts.infHeartsRemainingMs > 0) {
                 badges.push(`<span class="px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/40 text-[11px]">❤️ ∞ ${formatRemaining(boosts.infHeartsRemainingMs)}</span>`);
             }
@@ -2973,6 +3029,8 @@ D. leave`;
             document.getElementById('prof-score').innerText = formatCompactNumber(gameState.xp);
             document.getElementById('prof-hearts').innerText = boosts.hasInfHearts ? "∞" : gameState.hearts;
             document.getElementById('prof-streak').innerText = gameState.streak;
+            const rbEl = document.getElementById('prof-rebirth');
+            if (rbEl) rbEl.innerText = Number(gameState.rebirth || 0);
         }
 
         function renderBadges() {
