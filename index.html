@@ -119,20 +119,27 @@
                 </form>
                 <p id="login-msg" class="text-xs font-bold text-amber-300 mt-3 min-h-[16px]"></p>
 
-                <!-- COMPOSER THƯ XÁC NHẬN ĐỔI MẬT KHẨU RIÊNG CHO GMAIL -->
+                <!-- KHUNG NHẬP MÃ OTP GỬI VỀ GMAIL -->
                 <div id="reset-mail-box" class="hidden mt-3 bg-gray-950/90 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-black text-emerald-300"><i class="fa-solid fa-envelope-circle-check mr-1"></i> Thư Xác Nhận Đổi Mật Khẩu</span>
+                        <span class="text-xs font-black text-emerald-300"><i class="fa-solid fa-envelope-circle-check mr-1"></i> Xác Nhận Mã OTP Trong Gmail</span>
                         <button type="button" onclick="closeResetMailBox()" class="text-gray-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <div id="reset-mail-draft" class="bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-[11px] text-gray-200 leading-relaxed space-y-1"></div>
+                    <p id="reset-mail-draft" class="text-[11px] text-gray-300 leading-relaxed"></p>
                     <div class="space-y-1.5">
-                        <label class="block text-[11px] font-bold text-gray-300">Mật khẩu mới sau khi xác nhận thư:</label>
+                        <label class="block text-[11px] font-bold text-gray-300">Mã OTP gồm 6 số trong Gmail:</label>
+                        <input type="text" id="reset-otp-input" maxlength="6" inputmode="numeric" placeholder="Nhập 6 số (VD: 482910)" class="auth-field py-2 text-xs font-mono tracking-widest">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold text-gray-300">Mật khẩu mới:</label>
                         <input type="password" id="reset-new-password" minlength="4" placeholder="Nhập mật khẩu mới (tối thiểu 4 ký tự)" class="auth-field py-2 text-xs">
                     </div>
                     <div class="flex gap-2">
-                        <button type="button" onclick="sendAndConfirmPasswordReset()" class="btn-duolingo flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 rounded-xl text-xs">
-                            <i class="fa-solid fa-paper-plane mr-1"></i> Gửi Thư & Xác Nhận Đổi Mật Khẩu
+                        <button type="button" onclick="confirmOtpAndResetPassword()" class="btn-duolingo flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 rounded-xl text-xs">
+                            <i class="fa-solid fa-check mr-1"></i> Xác Nhận OTP & Đổi Mật Khẩu
+                        </button>
+                        <button type="button" onclick="handleForgotPassword(event)" class="bg-gray-800 hover:bg-gray-700 text-cyan-300 font-bold px-3 py-2 rounded-xl text-xs">
+                            Gửi lại
                         </button>
                     </div>
                     <p id="reset-mail-status" class="text-[11px] font-bold text-cyan-300 min-h-[14px]"></p>
@@ -141,7 +148,7 @@
                 <!-- RESTORE / TRANSFER DATA BETWEEN BROWSERS -->
                 <div class="mt-4 pt-4 border-t border-gray-700/80 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-extrabold text-cyan-300"><i class="fa-solid fa-arrows-rotate"></i> Chuyển / Khôi phục dữ liệu</span>
+                        <span class="text-[11px] font-extrabold text-cyan-300"><i class="fa-solid fa-arrows-rotate"></i> Chuyển / Khôi phục dữ liệu sang Chrome</span>
                         <label class="cursor-pointer text-[11px] font-bold text-emerald-300 hover:underline">
                             <i class="fa-solid fa-file-import"></i> Tải file JSON
                             <input type="file" accept=".json,application/json" onchange="importBackupFromFile(event)" class="hidden">
@@ -681,6 +688,9 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwT-HvLfAgRyc33z-mhRFF4lSW97xM_76JZkH_bLlPGYOIGNCDGlm4DKQeQ6xQDRqC0/exec";
+        const OTP_TTL_MS = 5 * 60 * 1000;
+
         const MAX_LEVEL = 3600;
         const XP_PER_LEVEL = 100;
 
@@ -695,11 +705,11 @@
         let activeAssignmentContext = null;
         let currentFeedFilter = 'all';
         let pendingResetEmailKey = "";
+        let otpSession = { emailKey: "", otp: "", expiresAt: 0 };
 
-        // Tính chu kỳ xếp hạng tuần kết thúc vào 17:00 Chủ nhật hằng tuần
         function getWeeklyLeaderboardCycleInfo(dateObj = new Date()) {
             const d = new Date(dateObj.getTime());
-            const day = d.getDay(); // 0 = Sunday
+            const day = d.getDay();
             const hours = d.getHours();
             const minutes = d.getMinutes();
 
@@ -1117,16 +1127,19 @@
 
         function closeResetMailBox() {
             pendingResetEmailKey = "";
+            otpSession = { emailKey: "", otp: "", expiresAt: 0 };
             const box = document.getElementById('reset-mail-box');
             const status = document.getElementById('reset-mail-status');
+            const otpInput = document.getElementById('reset-otp-input');
             const newPw = document.getElementById('reset-new-password');
             if (box) box.classList.add('hidden');
             if (status) status.innerText = "";
+            if (otpInput) otpInput.value = "";
             if (newPw) newPw.value = "";
         }
 
-        function handleForgotPassword(event) {
-            event.preventDefault();
+        async function handleForgotPassword(event) {
+            if (event) event.preventDefault();
             const rawEmail = document.getElementById('login-email').value.trim();
             const emailKey = normalizeEmailKey(rawEmail);
             const msgEl = document.getElementById('login-msg');
@@ -1145,28 +1158,69 @@
                 return;
             }
 
-            pendingResetEmailKey = emailKey;
-            const confirmCode = Math.floor(100000 + Math.random() * 900000);
-            const draftEl = document.getElementById('reset-mail-draft');
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("DÁN_WEB_APP_URL")) {
+                msgEl.innerText = "Bạn chưa dán Web App URL của Google Apps Script vào APPS_SCRIPT_URL trong index.html.";
+                return;
+            }
+
             const boxEl = document.getElementById('reset-mail-box');
+            const draftEl = document.getElementById('reset-mail-draft');
             const statusEl = document.getElementById('reset-mail-status');
 
-            draftEl.innerHTML = `
-                <div><b class="text-cyan-300">To:</b> ${targetUser.email}</div>
-                <div><b class="text-cyan-300">Subject:</b> [English69] Xác nhận yêu cầu đổi mật khẩu (Mã #${confirmCode})</div>
-                <div class="pt-1 text-gray-300">Xin chào <b>${targetUser.username}</b>, hệ thống đã soạn thư xác nhận đổi mật khẩu cho Gmail <b>${targetUser.email}</b>. Nhập mật khẩu mới bên dưới và bấm xác nhận để hoàn tất.</div>
-            `;
-            statusEl.innerText = `Đã soạn thư gửi tới ${targetUser.email}.`;
             boxEl.classList.remove('hidden');
+            draftEl.innerHTML = `Đang gửi mã OTP 6 số tới <b class="text-cyan-300">${targetUser.email}</b>...`;
+            statusEl.innerText = "Đang kết nối tới Gmail...";
+
+            const otp = String(Math.floor(100000 + Math.random() * 900000));
+
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        email: targetUser.email,
+                        username: targetUser.username,
+                        otp: otp
+                    })
+                });
+                const data = await res.json();
+                if (!data || !data.ok) {
+                    throw new Error((data && data.error) || "Gửi email thất bại.");
+                }
+
+                pendingResetEmailKey = emailKey;
+                otpSession = {
+                    emailKey,
+                    otp,
+                    expiresAt: Date.now() + OTP_TTL_MS
+                };
+
+                draftEl.innerHTML = `Hệ thống đã gửi thư chứa <b>mã OTP 6 số</b> tới <b class="text-cyan-300">${targetUser.email}</b>. Hãy mở Gmail (kiểm tra cả mục Thư rác/Spam nếu chưa thấy) và nhập mã trong vòng <b>5 phút</b>.`;
+                statusEl.innerText = `✅ Đã gửi thư tới ${targetUser.email}.`;
+            } catch (err) {
+                statusEl.innerText = "❌ Lỗi gửi mail: " + err.message;
+            }
         }
 
-        function sendAndConfirmPasswordReset() {
+        function confirmOtpAndResetPassword() {
             const statusEl = document.getElementById('reset-mail-status');
+            const otpInput = document.getElementById('reset-otp-input');
             const newPwEl = document.getElementById('reset-new-password');
+
+            const inputOtp = (otpInput && otpInput.value ? otpInput.value : "").trim();
             const newPw = (newPwEl && newPwEl.value) ? newPwEl.value : "";
 
-            if (!pendingResetEmailKey) {
-                statusEl.innerText = "Hãy bấm Forgot password? với Gmail cần đổi mật khẩu trước.";
+            if (!otpSession.otp || !pendingResetEmailKey) {
+                statusEl.innerText = "Hãy bấm Forgot password? để nhận mã OTP trong Gmail trước.";
+                return;
+            }
+            if (Date.now() > otpSession.expiresAt) {
+                statusEl.innerText = "⏰ Mã OTP đã hết hạn (quá 5 phút). Hãy bấm Gửi lại.";
+                return;
+            }
+            if (inputOtp !== otpSession.otp) {
+                statusEl.innerText = "❌ Mã OTP không đúng. Hãy mở Gmail xem lại đúng 6 số.";
+                otpInput.focus();
                 return;
             }
             if (newPw.length < 4) {
@@ -1187,7 +1241,7 @@
             const targetEmail = users[pendingResetEmailKey].email;
             document.getElementById('login-email').value = targetEmail;
             document.getElementById('login-password').value = "";
-            document.getElementById('login-msg').innerText = `✅ Đã gửi thư xác nhận tới ${targetEmail} và đổi mật khẩu thành công. Hãy đăng nhập lại.`;
+            document.getElementById('login-msg').innerText = `✅ Xác nhận OTP thành công! Mật khẩu của ${targetEmail} đã được đổi.`;
             closeResetMailBox();
         }
 
@@ -2176,9 +2230,6 @@
             });
         }
 
-        // =============================================================
-        // ===== DỮ LIỆU CÂU HỎI THEO 8 CHỦ ĐỀ (khớp file đề + đáp án) =====
-        // =============================================================
         const TOPIC_QUIZ_DATA = {
             1: {
                 quiz: [
