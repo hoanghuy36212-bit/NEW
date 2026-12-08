@@ -55,7 +55,7 @@
         }
         .auth-card {
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             background: #202f36;
             border: 2px solid #37464f;
             border-radius: 20px;
@@ -118,6 +118,22 @@
                     </button>
                 </form>
                 <p id="login-msg" class="text-xs font-bold text-amber-300 mt-3 min-h-[16px]"></p>
+
+                <!-- RESTORE / TRANSFER DATA BETWEEN BROWSERS -->
+                <div class="mt-4 pt-4 border-t border-gray-700/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-cyan-300"><i class="fa-solid fa-arrows-rotate"></i> Chuyển / Khôi phục dữ liệu sang Chrome</span>
+                        <label class="cursor-pointer text-[11px] font-bold text-emerald-300 hover:underline">
+                            <i class="fa-solid fa-file-import"></i> Tải file JSON
+                            <input type="file" accept=".json,application/json" onchange="importBackupFromFile(event)" class="hidden">
+                        </label>
+                    </div>
+                    <textarea id="auth-restore-code" rows="2" placeholder="Dán mã sao lưu từ trình duyệt cũ vào đây để khôi phục tài khoản..." class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2 text-[11px] text-gray-200 font-mono focus:border-cyan-400 focus:outline-none"></textarea>
+                    <button type="button" onclick="restoreBackupFromTextarea('auth-restore-code')" class="w-full bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 font-extrabold py-2 rounded-xl text-xs transition">
+                        <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Khôi phục dữ liệu vào trình duyệt này
+                    </button>
+                </div>
+
                 <p class="text-xs text-gray-400 text-center mt-4">
                     Don't have an account?
                     <a href="#" onclick="toggleAuthMode('signup', event)" class="text-emerald-400 font-extrabold hover:underline">Sign up</a>
@@ -489,12 +505,12 @@
                         <h2 id="prof-username" class="text-xl font-black text-white">Học Sinh Chăm Chỉ</h2>
                         <p id="prof-role-badge" class="inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">Học sinh</p>
                         <p class="text-xs text-cyan-300 font-mono font-bold mt-1.5">User ID: <span id="prof-userid">---</span></p>
-                        <p id="prof-email" class="text-xs text-emerald-400 font-bold mt-1">Chương trình Tiếng Anh THCS Global Success</p>
+                        <p id="prof-email" class="text-xs text-emerald-400 font-bold mt-1 break-all">Chương trình Tiếng Anh THCS Global Success</p>
                     </div>
                     <div class="grid grid-cols-3 gap-3 pt-4 border-t border-gray-800 text-center">
-                        <div class="bg-gray-800/50 p-3 rounded-xl"><span id="prof-score" class="block text-xl font-black text-yellow-400">0</span><span class="text-xs text-gray-400">Tổng XP</span></div>
-                        <div class="bg-gray-800/50 p-3 rounded-xl"><span id="prof-hearts" class="block text-xl font-black text-red-500">10</span><span class="text-xs text-gray-400">Tim hiện tại</span></div>
-                        <div class="bg-gray-800/50 p-3 rounded-xl"><span id="prof-streak" class="block text-xl font-black text-orange-400">0</span><span class="text-xs text-gray-400">Chuỗi ngày</span></div>
+                        <div class="bg-gray-800/50 p-3 rounded-xl min-w-0 overflow-hidden"><span id="prof-score" class="block text-sm sm:text-lg font-black text-yellow-400 break-all">0</span><span class="text-xs text-gray-400">Tổng XP</span></div>
+                        <div class="bg-gray-800/50 p-3 rounded-xl min-w-0 overflow-hidden"><span id="prof-hearts" class="block text-base sm:text-xl font-black text-red-500">10</span><span class="text-xs text-gray-400">Tim hiện tại</span></div>
+                        <div class="bg-gray-800/50 p-3 rounded-xl min-w-0 overflow-hidden"><span id="prof-streak" class="block text-base sm:text-xl font-black text-orange-400">0</span><span class="text-xs text-gray-400">Chuỗi ngày</span></div>
                     </div>
 
                     <div class="bg-gray-900/70 border border-cyan-500/30 rounded-2xl p-4 text-left space-y-2.5">
@@ -540,7 +556,7 @@
                         <h2 class="text-xl font-black text-white flex items-center gap-2">
                             <i class="fa-solid fa-gear text-emerald-400"></i> Cài Đặt Hệ Thống
                         </h2>
-                        <p class="text-xs text-gray-400 mt-1">Tùy chỉnh thiết lập ứng dụng và các công cụ quản trị.</p>
+                        <p class="text-xs text-gray-400 mt-1">Tùy chỉnh thiết lập ứng dụng, sao lưu chuyển trình duyệt và các công cụ quản trị.</p>
                     </div>
 
                     <div class="bg-gray-900/70 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
@@ -550,6 +566,31 @@
                         </div>
                         <button onclick="toggleAudio()" class="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-bold text-emerald-300 transition shrink-0">
                             <i class="fa-solid fa-volume-high mr-1"></i> Bật / Tắt âm
+                        </button>
+                    </div>
+
+                    <div class="bg-cyan-950/20 border border-cyan-500/30 rounded-2xl p-4 space-y-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-cyan-300"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Chuyển Tài Khoản & Dữ Liệu Sang Trình Duyệt Khác (Google Chrome)</h3>
+                            <p class="text-xs text-gray-300 mt-1">
+                                Dữ liệu lưu trực tiếp trên trình duyệt nên mở ở Chrome sẽ trống nếu chưa chuyển. Hãy xuất mã/file ở trình duyệt cũ rồi dán/tải vào Chrome.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="copyBackupCodeToClipboard()" class="btn-duolingo bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-black px-4 py-2 rounded-xl text-xs">
+                                <i class="fa-solid fa-copy mr-1"></i> Copy Mã Sao Lưu
+                            </button>
+                            <button onclick="downloadBackupJsonFile()" class="btn-duolingo bg-emerald-600 hover:bg-emerald-500 text-white font-black px-4 py-2 rounded-xl text-xs">
+                                <i class="fa-solid fa-download mr-1"></i> Tải File (.json)
+                            </button>
+                            <label class="btn-duolingo cursor-pointer bg-gray-800 hover:bg-gray-700 text-cyan-300 font-black px-4 py-2 rounded-xl text-xs">
+                                <i class="fa-solid fa-file-import mr-1"></i> Nhập File (.json)
+                                <input type="file" accept=".json,application/json" onchange="importBackupFromFile(event)" class="hidden">
+                            </label>
+                        </div>
+                        <textarea id="settings-backup-box" rows="2" placeholder="Mã sao lưu sẽ hiện ở đây hoặc dán mã sao lưu để khôi phục..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 font-mono focus:border-cyan-400 focus:outline-none"></textarea>
+                        <button onclick="restoreBackupFromTextarea('settings-backup-box')" class="btn-duolingo bg-purple-600 hover:bg-purple-500 text-white font-black px-4 py-2 rounded-xl text-xs">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Khôi Phục Từ Mã Ở Ô Trên
                         </button>
                     </div>
 
@@ -633,6 +674,14 @@
         let activeAssignmentContext = null;
         let currentFeedFilter = 'all';
 
+        function formatCompactNumber(num) {
+            const n = Number(num || 0);
+            if (!Number.isFinite(n)) return "0";
+            if (Math.abs(n) >= 1e12) return `${(n / 1e12).toFixed(2)}T`;
+            if (Math.abs(n) >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
+            return n.toLocaleString('vi-VN');
+        }
+
         function computeLevelFromXp(xp) {
             const safeXp = Math.max(0, Number(xp || 0));
             return Math.min(MAX_LEVEL, Math.floor(safeXp / XP_PER_LEVEL) + 1);
@@ -706,6 +755,167 @@
 
         function saveNewsfeedList(list) {
             localStorage.setItem(NEWSFEED_STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function buildBackupPayload() {
+            const users = getUsersMap();
+            const states = {};
+            Object.keys(users).forEach(emailKey => {
+                const rawState = localStorage.getItem(`english69_state_${emailKey}`);
+                if (rawState) {
+                    states[emailKey] = JSON.parse(rawState);
+                }
+            });
+            return {
+                app: "English69",
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                activeUser: currentUserEmail || localStorage.getItem(ACTIVE_USER_KEY) || "",
+                users,
+                states,
+                classes: getClassesList(),
+                follows: getFollowsMap(),
+                newsfeed: getNewsfeedList()
+            };
+        }
+
+        function encodeBackupCode() {
+            const jsonStr = JSON.stringify(buildBackupPayload());
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binary = "";
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return `E69BK1:${btoa(binary)}`;
+        }
+
+        function decodeBackupInput(rawInput) {
+            const clean = (rawInput || "").trim();
+            if (!clean) throw new Error("Dữ liệu sao lưu trống.");
+            let jsonStr = clean;
+            if (clean.startsWith("E69BK1:")) {
+                const b64 = clean.slice("E69BK1:".length).trim();
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                jsonStr = new TextDecoder().decode(bytes);
+            }
+            const parsed = JSON.parse(jsonStr);
+            if (!parsed || typeof parsed !== "object" || !parsed.users || typeof parsed.users !== "object") {
+                throw new Error("Định dạng mã/file sao lưu không hợp lệ.");
+            }
+            return parsed;
+        }
+
+        function applyBackupPayload(payload) {
+            const existingUsers = getUsersMap();
+            const mergedUsers = { ...existingUsers };
+            Object.entries(payload.users || {}).forEach(([k, u]) => {
+                const canonKey = normalizeEmailKey((u && u.email) || k);
+                mergedUsers[canonKey] = { ...u, email: canonKey };
+            });
+            saveUsersMap(mergedUsers);
+
+            if (payload.states && typeof payload.states === "object") {
+                Object.entries(payload.states).forEach(([k, st]) => {
+                    const canonKey = normalizeEmailKey(k);
+                    localStorage.setItem(`english69_state_${canonKey}`, JSON.stringify(st));
+                });
+            }
+
+            if (Array.isArray(payload.classes)) {
+                const curClasses = getClassesList();
+                const byId = new Map(curClasses.map(c => [c.id, c]));
+                payload.classes.forEach(c => byId.set(c.id, c));
+                saveClassesList(Array.from(byId.values()));
+            }
+
+            if (payload.follows && typeof payload.follows === "object") {
+                const curFollows = getFollowsMap();
+                Object.entries(payload.follows).forEach(([uid, list]) => {
+                    const set = new Set([...(curFollows[uid] || []), ...(Array.isArray(list) ? list : [])]);
+                    curFollows[uid] = Array.from(set);
+                });
+                saveFollowsMap(curFollows);
+            }
+
+            if (Array.isArray(payload.newsfeed)) {
+                const curFeed = getNewsfeedList();
+                const seen = new Set(curFeed.map(x => x.id));
+                const combined = [...curFeed];
+                payload.newsfeed.forEach(item => {
+                    if (!item.id || !seen.has(item.id)) {
+                        combined.push(item);
+                    }
+                });
+                saveNewsfeedList(combined.slice(0, 150));
+            }
+
+            const targetLoginEmail = normalizeEmailKey(payload.activeUser || Object.keys(payload.users)[0] || "");
+            if (targetLoginEmail && mergedUsers[targetLoginEmail]) {
+                enterMainApp(targetLoginEmail);
+            } else {
+                renderLeaderboardView();
+                renderSocialView();
+                renderClassesView();
+            }
+        }
+
+        function copyBackupCodeToClipboard() {
+            const code = encodeBackupCode();
+            const box = document.getElementById('settings-backup-box');
+            if (box) box.value = code;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => {
+                    alert("✅ Đã copy mã sao lưu! Sang Google Chrome, dán vào ô 'Khôi phục dữ liệu' để đăng nhập & giữ nguyên tiến trình.");
+                }).catch(() => {
+                    alert("ℹ️ Mã sao lưu đã hiện trong ô bên dưới, hãy copy thủ công.");
+                });
+            } else {
+                alert("ℹ️ Mã sao lưu đã hiện trong ô bên dưới, hãy copy thủ công.");
+            }
+        }
+
+        function downloadBackupJsonFile() {
+            const payload = buildBackupPayload();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `english69-backup-${getLocalDateKey()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function restoreBackupFromTextarea(textareaId) {
+            const el = document.getElementById(textareaId);
+            const raw = el ? el.value : "";
+            try {
+                const payload = decodeBackupInput(raw);
+                applyBackupPayload(payload);
+                alert("✅ Đã khôi phục tài khoản và toàn bộ dữ liệu thành công!");
+            } catch (err) {
+                alert("❌ Không thể khôi phục: " + err.message);
+            }
+        }
+
+        function importBackupFromFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const payload = decodeBackupInput(String(reader.result || ""));
+                    applyBackupPayload(payload);
+                    alert("✅ Đã nhập file sao lưu và khôi phục tài khoản thành công!");
+                } catch (err) {
+                    alert("❌ File không hợp lệ: " + err.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
         }
 
         function getCurrentUserInfo() {
@@ -845,7 +1055,7 @@
             if (users[emailKey]) {
                 msgEl.innerText = `Mật khẩu của ${emailKey}: ${users[emailKey].password}`;
             } else {
-                msgEl.innerText = "Email chưa có tài khoản trên trình duyệt này. Bấm Sign up để tạo mới.";
+                msgEl.innerText = "Tài khoản chưa có trên trình duyệt này (hãy khôi phục mã sao lưu hoặc Sign up).";
             }
         }
 
@@ -896,7 +1106,7 @@
 
             const users = getUsersMap();
             if (!users[emailKey]) {
-                msgEl.innerText = "Tài khoản chưa tồn tại trên trình duyệt này! Hãy bấm Sign up.";
+                msgEl.innerText = "Tài khoản chưa tồn tại trên trình duyệt này! Hãy dán mã sao lưu ở dưới hoặc bấm Sign up.";
                 return;
             }
             if (users[emailKey].banned) {
@@ -1000,7 +1210,7 @@
             saveState();
             updateProfileStats();
             renderLeaderboardView();
-            alert(`⚡ Đã cộng +${amount.toLocaleString('vi-VN')} XP! Hiện tại: ${gameState.xp.toLocaleString('vi-VN')} XP (Lv.${gameState.level}/${MAX_LEVEL}).`);
+            alert(`⚡ Đã cộng +${formatCompactNumber(amount)} XP! Hiện tại: ${formatCompactNumber(gameState.xp)} XP (Lv.${gameState.level}/${MAX_LEVEL}).`);
         }
 
         function adminAddCustomXp() {
@@ -1060,29 +1270,29 @@
                     <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-2xl font-black shrink-0">
                         ${(u.username || "U").slice(0, 2).toUpperCase()}
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <h3 class="text-lg font-black text-white">${u.username}</h3>
                             ${roleBadge}
                             ${u.banned ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-600/30 text-red-300">⛔ Đã ban</span>` : ""}
                         </div>
                         <p class="text-xs text-cyan-400 font-mono font-bold mt-0.5">User ID: ${u.userId}</p>
-                        <p class="text-xs text-gray-400">${u.email}</p>
+                        <p class="text-xs text-gray-400 break-all">${u.email}</p>
                     </div>
                 </div>
 
                 ${u.banned && u.banReason ? `<div class="bg-red-950/40 border border-red-500/40 rounded-xl p-3 text-xs text-red-200"><b>Lý do bị ban:</b> ${u.banReason}</div>` : ""}
 
                 <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="bg-gray-900 p-3 rounded-xl border border-gray-800">
+                    <div class="bg-gray-900 p-3 rounded-xl border border-gray-800 min-w-0 overflow-hidden">
                         <span class="block text-base font-black text-purple-400">Lv.${lv}</span>
                         <span class="text-[11px] text-gray-400">Max ${MAX_LEVEL}</span>
                     </div>
-                    <div class="bg-gray-900 p-3 rounded-xl border border-gray-800">
-                        <span class="block text-base font-black text-yellow-400">${Number(st.xp || 0).toLocaleString('vi-VN')}</span>
+                    <div class="bg-gray-900 p-3 rounded-xl border border-gray-800 min-w-0 overflow-hidden">
+                        <span class="block text-sm font-black text-yellow-400 break-all">${formatCompactNumber(st.xp)}</span>
                         <span class="text-[11px] text-gray-400">Tổng XP</span>
                     </div>
-                    <div class="bg-gray-900 p-3 rounded-xl border border-gray-800">
+                    <div class="bg-gray-900 p-3 rounded-xl border border-gray-800 min-w-0 overflow-hidden">
                         <span class="block text-base font-black text-orange-400">${st.streak || 1}</span>
                         <span class="text-[11px] text-gray-400">Chuỗi ngày</span>
                     </div>
@@ -1226,7 +1436,7 @@
                                     ${banBadge}
                                 </div>
                                 <p class="text-xs text-gray-400 mt-0.5">
-                                    Lv.${r.level} • <b class="text-yellow-400">${r.xp.toLocaleString('vi-VN')} XP</b>
+                                    Lv.${r.level} • <b class="text-yellow-400">${formatCompactNumber(r.xp)} XP</b>
                                     ${r.banned && r.banReason ? ` • <span class="text-red-300">Lý do: ${r.banReason}</span>` : ""}
                                 </p>
                             </div>
@@ -2539,7 +2749,11 @@ D. leave`;
             if (tab === 'social') renderSocialView();
             if (tab === 'badges') renderBadges();
             if (tab === 'profile') updateProfileStats();
-            if (tab === 'settings') syncSettingsRoleUI();
+            if (tab === 'settings') {
+                syncSettingsRoleUI();
+                const box = document.getElementById('settings-backup-box');
+                if (box && !box.value) box.value = encodeBackupCode();
+            }
         }
 
         function buyHearts() {
@@ -2556,7 +2770,7 @@ D. leave`;
 
         function updateProfileStats() {
             const boosts = getActiveBoosts();
-            document.getElementById('prof-score').innerText = Number(gameState.xp || 0).toLocaleString('vi-VN');
+            document.getElementById('prof-score').innerText = formatCompactNumber(gameState.xp);
             document.getElementById('prof-hearts').innerText = boosts.hasInfHearts ? "∞" : gameState.hearts;
             document.getElementById('prof-streak').innerText = gameState.streak;
         }
