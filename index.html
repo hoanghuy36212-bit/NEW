@@ -3,684 +3,484 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English69 - Chinh Phục Tiếng Anh THCS (Global Success)</title>
+    <title>English69 - Học Tiếng Anh THCS Gamified</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
-        body {
-            font-family: 'Nunito', sans-serif;
-            background-color: #131f24;
-            color: #ffffff;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .btn-duolingo {
-            transition: all 0.1s ease;
-            border-bottom: 4px solid rgba(0,0,0,0.3);
-        }
-        .btn-duolingo:active {
-            border-bottom-width: 0px;
-            transform: translateY(4px);
-        }
-        .game-card {
-            background: #202f36;
-            border: 2px solid #37464f;
-            border-radius: 16px;
-        }
+        body { background-color: #131f24; color: #f1f5f9; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .game-card { background-color: #202f36; border: 1px solid #37464f; border-radius: 1.25rem; }
+        .btn-duolingo { transition: all 0.15s ease; box-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+        .btn-duolingo:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.35); }
+        .code-error { border-color: #ef4444 !important; background-color: rgba(127, 29, 29, 0.25) !important; }
         .flip-card { perspective: 1000px; }
-        .flip-card-inner {
-            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
-            transform-style: preserve-3d;
-        }
+        .flip-card-inner { transition: transform 0.6s; transform-style: preserve-3d; }
         .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
-        .flip-card-front, .flip-card-back { backface-visibility: hidden; }
+        .flip-card-front, .flip-card-back { backface-visibility: hidden; position: absolute; inset: 0; }
         .flip-card-back { transform: rotateY(180deg); }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #131f24; }
-        ::-webkit-scrollbar-thumb { background: #37464f; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #4b5d67; }
-
-        #auth-screen {
-            min-height: 100vh;
-            background: radial-gradient(circle at top, #1d323c 0%, #131f24 70%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .auth-card {
-            width: 100%;
-            max-width: 420px;
-            background: #202f36;
-            border: 2px solid #37464f;
-            border-radius: 20px;
-            padding: 28px 26px;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-        }
-        .auth-field {
-            width: 100%;
-            background: #131f24;
-            border: 2px solid #37464f;
-            border-radius: 12px;
-            padding: 11px 14px;
-            color: #ffffff;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.15s ease;
-        }
-        .auth-field:focus {
-            border-color: #10b981;
-        }
-        .auth-field.code-error {
-            border-color: #ef4444;
-            background: rgba(239, 68, 68, 0.08);
-        }
-        #signup-panel {
-            display: none;
-        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body class="min-h-screen pb-24">
 
-    <!-- AUTH SCREEN (SIGN IN / SIGN UP) -->
-    <div id="auth-screen">
-        <div class="auth-card">
-            <div class="text-center mb-6">
-                <div class="w-14 h-14 bg-emerald-500 rounded-2xl mx-auto flex items-center justify-center text-2xl font-black text-white shadow-lg mb-3">
-                    E69
-                </div>
-                <h1 class="text-2xl font-black text-white tracking-tight">English69</h1>
-                <p class="text-xs text-gray-400 mt-1">Chinh phục Tiếng Anh THCS Global Success</p>
+    <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md game-card p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div class="text-center space-y-1">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center text-3xl font-black mb-2">E69</div>
+                <h1 class="text-2xl font-black text-white">English69</h1>
+                <p class="text-xs text-gray-400">Học Tiếng Anh Global Success 6–9 • Đấu Boss • Lớp Học</p>
             </div>
 
-            <!-- SIGN IN PANEL -->
-            <div id="login-panel">
-                <h2 class="text-lg font-extrabold text-white mb-4">Sign in</h2>
-                <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">Email</label>
-                        <input type="email" id="login-email" required placeholder="name@gmail.com" class="auth-field">
+            <!-- ĐĂNG NHẬP -->
+            <form id="login-panel" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <h2 class="text-lg font-black text-white">Đăng nhập</h2>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">Gmail</label>
+                    <input type="email" id="login-email" required placeholder="example@gmail.com" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-xs font-bold text-gray-300">Mật khẩu</label>
+                        <a href="#" onclick="handleForgotPassword(event)" class="text-xs font-bold text-cyan-400 hover:underline">Forgot password?</a>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">Password</label>
-                        <input type="password" id="login-password" required placeholder="••••••••" class="auth-field">
-                    </div>
-                    <div class="flex justify-end">
-                        <a href="#" onclick="handleForgotPassword(event)" class="text-xs font-bold text-emerald-400 hover:underline">Forgot password?</a>
-                    </div>
-                    <button type="submit" class="btn-duolingo w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black py-3 rounded-xl text-sm">
-                        Sign in
-                    </button>
-                </form>
-                <p id="login-msg" class="text-xs font-bold text-amber-300 mt-3 min-h-[16px]"></p>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                </div>
 
-                <!-- KHUNG NHẬP MÃ OTP GỬI VỀ GMAIL -->
-                <div id="reset-mail-box" class="hidden mt-3 bg-gray-950/90 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-black text-emerald-300"><i class="fa-solid fa-envelope-circle-check mr-1"></i> Xác Nhận Mã OTP Trong Gmail</span>
-                        <button type="button" onclick="closeResetMailBox()" class="text-gray-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+                <div id="reset-mail-box" class="hidden bg-gray-900/90 border border-cyan-500/40 rounded-xl p-3.5 space-y-2.5 text-xs">
+                    <div class="flex justify-between items-center">
+                        <span class="font-extrabold text-cyan-300"><i class="fa-solid fa-envelope-open-text"></i> Khôi phục mật khẩu qua OTP</span>
+                        <button type="button" onclick="closeResetMailBox()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <p id="reset-mail-draft" class="text-[11px] text-gray-300 leading-relaxed"></p>
-                    <div class="space-y-1.5">
-                        <label class="block text-[11px] font-bold text-gray-300">Mã OTP gồm 6 số trong Gmail:</label>
-                        <input type="text" id="reset-otp-input" maxlength="6" inputmode="numeric" placeholder="Nhập 6 số (VD: 482910)" class="auth-field py-2 text-xs font-mono tracking-widest">
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="block text-[11px] font-bold text-gray-300">Mật khẩu mới:</label>
-                        <input type="password" id="reset-new-password" minlength="4" placeholder="Nhập mật khẩu mới (tối thiểu 4 ký tự)" class="auth-field py-2 text-xs">
+                    <p id="reset-mail-draft" class="text-gray-300 leading-relaxed"></p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="reset-otp-input" maxlength="6" placeholder="Mã OTP 6 số" class="bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 text-white font-mono">
+                        <input type="password" id="reset-new-password" placeholder="Mật khẩu mới" class="bg-gray-950 border border-gray-700 rounded-lg px-2.5 py-2 text-white">
                     </div>
                     <div class="flex gap-2">
-                        <button type="button" onclick="confirmOtpAndResetPassword()" class="btn-duolingo flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2 rounded-xl text-xs">
-                            <i class="fa-solid fa-check mr-1"></i> Xác Nhận OTP & Đổi Mật Khẩu
-                        </button>
-                        <button type="button" onclick="handleForgotPassword(event)" class="bg-gray-800 hover:bg-gray-700 text-cyan-300 font-bold px-3 py-2 rounded-xl text-xs">
-                            Gửi lại
-                        </button>
+                        <button type="button" onclick="confirmOtpAndResetPassword()" class="flex-1 btn-duolingo bg-cyan-500 text-gray-950 font-black py-2 rounded-lg">Xác nhận đổi</button>
+                        <button type="button" onclick="handleForgotPassword(event)" class="px-3 py-2 rounded-lg bg-gray-800 text-gray-300 font-bold">Gửi lại</button>
                     </div>
-                    <p id="reset-mail-status" class="text-[11px] font-bold text-cyan-300 min-h-[14px]"></p>
+                    <p id="reset-mail-status" class="text-[11px] text-amber-300 font-bold"></p>
                 </div>
 
-                <!-- RESTORE / TRANSFER DATA BETWEEN BROWSERS -->
-                <div class="mt-4 pt-4 border-t border-gray-700/80 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-extrabold text-cyan-300"><i class="fa-solid fa-arrows-rotate"></i> Chuyển / Khôi phục dữ liệu sang Chrome</span>
-                        <label class="cursor-pointer text-[11px] font-bold text-emerald-300 hover:underline">
-                            <i class="fa-solid fa-file-import"></i> Tải file JSON
-                            <input type="file" accept=".json,application/json" onchange="importBackupFromFile(event)" class="hidden">
-                        </label>
-                    </div>
-                    <textarea id="auth-restore-code" rows="2" placeholder="Dán mã sao lưu từ trình duyệt cũ vào đây để khôi phục tài khoản..." class="w-full bg-gray-950 border border-gray-700 rounded-xl p-2 text-[11px] text-gray-200 font-mono focus:border-cyan-400 focus:outline-none"></textarea>
-                    <button type="button" onclick="restoreBackupFromTextarea('auth-restore-code')" class="w-full bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 font-extrabold py-2 rounded-xl text-xs transition">
-                        <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Khôi phục dữ liệu vào trình duyệt này
-                    </button>
+                <p id="login-msg" class="text-xs font-bold text-rose-400 min-h-[16px]"></p>
+                <button type="submit" class="btn-duolingo w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl text-sm">Đăng nhập</button>
+                <p class="text-center text-xs text-gray-400">Chưa có tài khoản? <a href="#" onclick="toggleAuthMode('signup', event)" class="text-emerald-400 font-extrabold hover:underline">Sign up</a></p>
+            </form>
+
+            <!-- ĐĂNG KÝ -->
+            <form id="signup-panel" onsubmit="handleSignupSubmit(event)" style="display:none;" class="space-y-4">
+                <h2 class="text-lg font-black text-white">Tạo tài khoản mới</h2>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">Tên hiển thị</label>
+                    <input type="text" id="signup-name" required placeholder="Nhập tên của bạn" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
                 </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">Gmail</label>
+                    <input type="email" id="signup-email" required placeholder="example@gmail.com" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">Mật khẩu</label>
+                    <input type="password" id="signup-password" required minlength="4" placeholder="Ít nhất 4 ký tự" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">Mã vai trò (để trống nếu là Học sinh)</label>
+                    <input type="text" id="signup-code" oninput="clearCodeError()" placeholder="E69 (Giáo viên) / ADMIN / Để trống" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:border-emerald-500 focus:outline-none">
+                    <p id="signup-code-error" class="text-[11px] font-bold text-red-400 mt-1"></p>
+                </div>
+                <p id="signup-msg" class="text-xs font-bold text-rose-400 min-h-[16px]"></p>
+                <button type="submit" class="btn-duolingo w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl text-sm">Đăng ký ngay</button>
+                <p class="text-center text-xs text-gray-400">Đã có tài khoản? <a href="#" onclick="toggleAuthMode('login', event)" class="text-emerald-400 font-extrabold hover:underline">Log in</a></p>
+            </form>
 
-                <p class="text-xs text-gray-400 text-center mt-4">
-                    Don't have an account?
-                    <a href="#" onclick="toggleAuthMode('signup', event)" class="text-emerald-400 font-extrabold hover:underline">Sign up</a>
-                </p>
-            </div>
-
-            <!-- SIGN UP PANEL -->
-            <div id="signup-panel">
-                <h2 class="text-lg font-extrabold text-white mb-4">Sign up</h2>
-                <form onsubmit="handleSignupSubmit(event)" class="space-y-3.5">
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">Username</label>
-                        <input type="text" id="signup-name" required placeholder="Tên của bạn" class="auth-field">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">Email</label>
-                        <input type="email" id="signup-email" required placeholder="name@gmail.com" class="auth-field">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">Password</label>
-                        <input type="password" id="signup-password" required minlength="4" placeholder="Tạo mật khẩu" class="auth-field">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-gray-300 mb-1">Code</label>
-                        <input type="text" id="signup-code" oninput="clearCodeError()" placeholder="Nhập code (nếu có)" class="auth-field">
-                        <p id="signup-code-error" class="text-xs font-bold text-red-400 mt-1"></p>
-                    </div>
-                    <button type="submit" class="btn-duolingo w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black py-3 rounded-xl text-sm">
-                        Sign up
-                    </button>
-                </form>
-                <p id="signup-msg" class="text-xs font-bold text-amber-300 mt-3 min-h-[16px]"></p>
-                <p class="text-xs text-gray-400 text-center mt-4">
-                    Already have an account?
-                    <a href="#" onclick="toggleAuthMode('login', event)" class="text-emerald-400 font-extrabold hover:underline">Sign in</a>
-                </p>
+            <!-- KHÔI PHỤC NHANH TỪ MÃ SAO LƯU -->
+            <div class="pt-4 border-t border-gray-800 space-y-2">
+                <p class="text-[11px] font-bold text-gray-400"><i class="fa-solid fa-vault text-cyan-400"></i> Khôi phục nhanh từ mã khu lưu trữ (E69BK1:...):</p>
+                <div class="flex gap-2">
+                    <input type="text" id="auth-backup-input" placeholder="Dán mã sao lưu hoặc JSON..." class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                    <button type="button" onclick="restoreBackupFromTextarea('auth-backup-input')" class="btn-duolingo bg-cyan-600 hover:bg-cyan-500 text-white font-black px-3.5 py-2 rounded-xl text-xs shrink-0">Khôi phục</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- MAIN APP SHELL -->
-    <div id="app-shell" class="hidden min-h-screen flex flex-col justify-between">
-        <!-- TOP HUD BAR -->
-        <header class="sticky top-0 z-40 bg-[#131f24]/95 backdrop-blur border-b-2 border-[#202f36] px-4 py-2.5">
-            <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <div class="w-9 h-9 bg-emerald-500 rounded-xl flex items-center justify-center font-black text-sm shadow">E69</div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span id="level-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">Lv.1</span>
-                            <span id="hud-user-label" class="text-[11px] font-bold text-emerald-300 hidden sm:inline"></span>
-                        </div>
-                        <div class="w-24 sm:w-32 h-2 bg-gray-700 rounded-full overflow-hidden mt-1">
-                            <div id="xp-bar" class="bg-emerald-400 h-full w-0 transition-all duration-300"></div>
-                        </div>
+    <!-- GIAO DIỆN CHÍNH -->
+    <div id="app-shell" class="hidden max-w-4xl mx-auto px-3 sm:px-5 pt-4 space-y-5">
+
+        <!-- THANH TRẠNG THÁI HUD -->
+        <header class="game-card p-3.5 sm:p-4 sticky top-2 z-30 backdrop-blur bg-[#202f36]/95 shadow-lg space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span id="level-badge" class="px-3 py-1 rounded-xl bg-purple-600 text-white font-black text-xs">Lv.1</span>
+                    <div class="w-24 sm:w-32 h-2.5 bg-gray-800 rounded-full overflow-hidden">
+                        <div id="xp-bar" class="h-full bg-purple-500 transition-all" style="width:0%"></div>
                     </div>
+                    <span id="hud-user-label" class="text-xs font-bold text-gray-300 hidden sm:inline"></span>
                 </div>
 
-                <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-extrabold flex-wrap justify-end">
-                    <div id="hud-boost-timers" class="flex items-center gap-1.5 flex-wrap"></div>
-                    <div class="flex items-center gap-1 text-orange-400" title="Chuỗi ngày học">
-                        <i class="fa-solid fa-fire"></i> <span id="streak-count">0</span>
-                    </div>
-                    <div class="flex items-center gap-1 text-yellow-400" title="Xu vàng">
-                        <i class="fa-solid fa-coins"></i> <span id="coins-count">60</span>
-                    </div>
-                    <div class="flex items-center gap-1 text-red-500" title="Trái tim">
-                        <i class="fa-solid fa-heart"></i> <span id="hearts-count">10</span>
-                    </div>
-                    <button onclick="toggleAudio()" id="audio-btn" class="text-gray-400 hover:text-white p-1" title="Bật/tắt âm thanh">
-                        <i class="fa-solid fa-volume-high text-lg"></i>
-                    </button>
+                <div class="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm font-black">
+                    <span class="text-orange-400 flex items-center gap-1" title="Chuỗi ngày"><i class="fa-solid fa-fire"></i> <span id="streak-count">0</span></span>
+                    <span class="text-yellow-400 flex items-center gap-1" title="Xu vàng"><i class="fa-solid fa-coins"></i> <span id="coins-count">60</span></span>
+                    <span class="text-red-400 flex items-center gap-1" title="Trái tim"><i class="fa-solid fa-heart"></i> <span id="hearts-count">10</span></span>
+                    <button id="audio-btn" onclick="toggleAudio()" class="text-gray-300 hover:text-white" title="Bật/tắt âm thanh"><i class="fa-solid fa-volume-high text-lg"></i></button>
                 </div>
             </div>
+            <div id="hud-boost-timers" class="flex flex-wrap gap-1.5 empty:hidden"></div>
         </header>
 
-        <!-- MAIN CONTENT AREA -->
-        <main class="flex-1 max-w-4xl w-full mx-auto p-4 pb-24">
-
-            <!-- MAP VIEW -->
-            <div id="view-map-wrapper">
-                <div class="bg-[#202f36] p-3 rounded-2xl mb-6 flex flex-wrap items-center justify-between gap-3 border border-gray-800">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-xs font-bold text-gray-400 mr-1">Lớp:</span>
-                        <button onclick="switchGrade(6)" id="btn-grade-6" class="px-3 py-1 text-xs font-bold rounded-lg bg-gray-800 text-gray-300 transition">Lớp 6</button>
-                        <button onclick="switchGrade(7)" id="btn-grade-7" class="px-3 py-1 text-xs font-bold rounded-lg bg-gray-800 text-gray-300 transition">Lớp 7</button>
-                        <button onclick="switchGrade(8)" id="btn-grade-8" class="px-3 py-1 text-xs font-bold rounded-lg bg-gray-800 text-gray-300 transition">Lớp 8</button>
-                        <button onclick="switchGrade(9)" id="btn-grade-9" class="px-3 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white transition">Lớp 9</button>
-                        <button onclick="switchGrade('custom')" id="btn-grade-custom" class="px-3 py-1 text-xs font-bold rounded-lg bg-gray-800 text-purple-300 transition flex items-center gap-1">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> Đề Đã Tạo
-                        </button>
-                    </div>
-                    <div id="semester-filter-bar" class="flex items-center gap-1.5">
-                        <button onclick="filterSemester(1)" id="btn-sem-1" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 text-white transition">Học Kỳ 1</button>
-                        <button onclick="filterSemester(2)" id="btn-sem-2" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-gray-700 text-gray-300 transition">Học Kỳ 2</button>
-                    </div>
-                </div>
-
-                <div class="text-center mb-6">
-                    <h2 id="map-title" class="text-2xl font-black text-white">Bản Đồ Chinh Phục</h2>
-                    <p id="map-subtitle" class="text-xs text-gray-400 mt-1">Hoàn thành đủ 4 chặng để mở khóa Unit tiếp theo</p>
-                </div>
-
-                <div id="view-map" class="space-y-6"></div>
-            </div>
-
-            <!-- UPLOAD & CREATE CUSTOM QUIZZ VIEW -->
-            <div id="view-upload" class="hidden space-y-6">
-                <div class="game-card p-6 space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h2 class="text-xl font-black text-white flex items-center gap-2">
-                                <i class="fa-solid fa-file-circle-plus text-purple-400"></i> Tạo Đề Theo Từng Phần & Đối Chiếu Đáp Án Riêng
-                            </h2>
-                            <p class="text-xs text-gray-400 mt-1">Upload từng phần (Từ vựng, Câu hỏi trắc nghiệm, Câu ghép) + cung cấp file/nội dung Đáp Án riêng để đối chiếu và làm Quizz ngay.</p>
-                        </div>
-                        <button onclick="fillModularSample()" class="text-xs bg-gray-800 hover:bg-gray-700 text-purple-300 font-bold px-3 py-1.5 rounded-lg border border-gray-700">
-                            <i class="fa-solid fa-flask"></i> Nạp dữ liệu mẫu
-                        </button>
-                    </div>
-
+        <!-- TAB 1: BẢN ĐỒ HỌC TẬP -->
+        <section id="view-map-wrapper" class="space-y-4">
+            <div class="game-card p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <label class="block text-xs font-extrabold text-gray-300 mb-1.5">Tên Đề / Chủ Đề:</label>
-                        <input type="text" id="mod-title" placeholder="VD: Đề Kiểm Tra Giữa Kỳ 1 - Tiếng Anh 9" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-purple-500 focus:outline-none">
+                        <h2 class="text-lg font-black text-white">Bản Đồ Chinh Phục</h2>
+                        <p id="map-subtitle" class="text-xs text-gray-400">Hoàn thành đủ 4 chặng để mở khóa Unit tiếp theo</p>
                     </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button id="btn-grade-6" onclick="switchGrade(6)" class="px-3 py-1 text-xs font-bold rounded-lg bg-gray-800 text-gray-300">Lớp 6</button>
+                        <button id="btn-grade-7" onclick="switchGrade(7)" class="px-3 py-1 text-xs font-bold rounded-lg bg-gray-800 text-gray-300">Lớp 7</button>
+                        <button id="btn-grade-8" onclick="switchGrade(8)" class="px-3 py-1 text-xs font-bold rounded-lg bg-gray-800 text-gray-300">Lớp 8</button>
+                        <button id="btn-grade-9" onclick="switchGrade(9)" class="px-3 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white">Lớp 9</button>
+                        <button id="btn-grade-custom" onclick="switchGrade('custom')" class="px-3 py-1 text-xs font-bold rounded-lg bg-gray-800 text-purple-300 flex items-center gap-1"><i class="fa-solid fa-wand-magic-sparkles"></i> Đề Đã Tạo</button>
+                    </div>
+                </div>
+                <div id="semester-filter-bar" class="flex gap-2">
+                    <button id="btn-sem-1" onclick="filterSemester(1)" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 text-white">Học kỳ 1 (Unit 1–6)</button>
+                    <button id="btn-sem-2" onclick="filterSemester(2)" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-gray-700 text-gray-300">Học kỳ 2 (Unit 7–12)</button>
+                </div>
+            </div>
+            <div id="view-map" class="space-y-4"></div>
+        </section>
 
-                    <div class="bg-gray-900/60 border border-gray-800 rounded-2xl p-4 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label class="text-xs font-extrabold text-emerald-400"><i class="fa-solid fa-gem"></i> Phần 1: Danh sách Từ vựng (Mỗi dòng: từ tiếng Anh - nghĩa tiếng Việt)</label>
-                            <label class="cursor-pointer bg-gray-800 hover:bg-gray-700 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-700">
-                                <i class="fa-solid fa-upload mr-1"></i> Upload file từ vựng
-                                <input type="file" accept=".txt,.md,.csv,.docx,.pdf,image/*" onchange="loadPartFile(event, 'mod-vocab')" class="hidden">
-                            </label>
+        <!-- TAB 2: TẠO ĐỀ & QUIZZ -->
+        <section id="view-upload" class="hidden space-y-4">
+            <div class="game-card p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-black text-white">Trình Tạo Đề & Đối Chiếu Đáp Án</h2>
+                        <p class="text-xs text-gray-400">Hỗ trợ nhập tay hoặc tải lên TXT, DOCX, PDF, Ảnh (OCR)</p>
+                    </div>
+                    <button onclick="fillModularSample()" class="btn-duolingo bg-gray-800 hover:bg-gray-700 text-cyan-300 font-bold px-3.5 py-2 rounded-xl text-xs"><i class="fa-solid fa-flask"></i> Nạp đề mẫu</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 mb-1">Tiêu đề đề thi / Unit</label>
+                    <input type="text" id="mod-title" placeholder="VD: Đề kiểm tra 15 phút Unit 1..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-extrabold text-emerald-400">Phần 1: Từ vựng (từ - nghĩa)</label>
+                            <label class="text-[11px] text-cyan-400 cursor-pointer hover:underline"><i class="fa-solid fa-upload"></i> File <input type="file" class="hidden" onchange="loadPartFile(event, 'mod-vocab')"></label>
                         </div>
-                        <textarea id="mod-vocab" rows="3" placeholder="school - trường học&#10;heritage - di sản" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs sm:text-sm text-white font-mono focus:border-emerald-500 focus:outline-none"></textarea>
+                        <textarea id="mod-vocab" rows="4" placeholder="community - cộng đồng&#10;artisan - thợ thủ công" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-xs text-white font-mono"></textarea>
                     </div>
 
-                    <div class="bg-gray-900/60 border border-gray-800 rounded-2xl p-4 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label class="text-xs font-extrabold text-blue-400"><i class="fa-solid fa-list-check"></i> Phần 2: Câu hỏi trắc nghiệm (Đánh số 1, 2, 3... và các đáp án A, B, C, D)</label>
-                            <label class="cursor-pointer bg-gray-800 hover:bg-gray-700 text-blue-300 text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-700">
-                                <i class="fa-solid fa-upload mr-1"></i> Upload file câu hỏi
-                                <input type="file" accept=".txt,.md,.csv,.docx,.pdf,image/*" onchange="loadPartFile(event, 'mod-questions')" class="hidden">
-                            </label>
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-extrabold text-yellow-400">Phần 3: Câu ghép từ</label>
+                            <label class="text-[11px] text-cyan-400 cursor-pointer hover:underline"><i class="fa-solid fa-upload"></i> File <input type="file" class="hidden" onchange="loadPartFile(event, 'mod-sentences')"></label>
                         </div>
-                        <textarea id="mod-questions" rows="5" placeholder="Câu 1: She _____ to school every day.&#10;A. go&#10;B. goes&#10;C. going&#10;D. went" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs sm:text-sm text-white font-mono focus:border-blue-500 focus:outline-none"></textarea>
-                    </div>
-
-                    <div class="bg-gray-900/60 border border-gray-800 rounded-2xl p-4 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label class="text-xs font-extrabold text-yellow-400"><i class="fa-solid fa-puzzle-piece"></i> Phần 3: Câu hoàn chỉnh để ghép từ (Mỗi dòng 1 câu)</label>
-                            <label class="cursor-pointer bg-gray-800 hover:bg-gray-700 text-yellow-300 text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-700">
-                                <i class="fa-solid fa-upload mr-1"></i> Upload file câu ghép
-                                <input type="file" accept=".txt,.md,.csv,.docx,.pdf,image/*" onchange="loadPartFile(event, 'mod-sentences')" class="hidden">
-                            </label>
-                        </div>
-                        <textarea id="mod-sentences" rows="2" placeholder="We learn English every day.&#10;Students love their school." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs sm:text-sm text-white font-mono focus:border-yellow-500 focus:outline-none"></textarea>
-                    </div>
-
-                    <div class="bg-amber-950/20 border border-amber-500/40 rounded-2xl p-4 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label class="text-xs font-extrabold text-amber-300"><i class="fa-solid fa-key"></i> Phần 4: Đáp Án Riêng Đối Chiếu (VD: 1.B, 2.A, 3.C hoặc từng dòng 1 - B)</label>
-                            <label class="cursor-pointer bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-bold px-3 py-1.5 rounded-lg border border-amber-500/40">
-                                <i class="fa-solid fa-file-arrow-up mr-1"></i> Upload file đáp án
-                                <input type="file" accept=".txt,.md,.csv,.docx,.pdf,image/*" onchange="loadPartFile(event, 'mod-answers')" class="hidden">
-                            </label>
-                        </div>
-                        <textarea id="mod-answers" rows="2" oninput="updateAnswerMatchPreview()" placeholder="VD: 1.B  2.A  3.D  4.C" class="w-full bg-gray-950 border border-amber-500/30 rounded-xl p-3 text-xs sm:text-sm text-amber-100 font-mono focus:border-amber-400 focus:outline-none"></textarea>
-                        <div id="mod-match-summary" class="text-xs text-amber-300 font-bold hidden"></div>
-                    </div>
-
-                    <div class="flex flex-wrap gap-3 pt-1">
-                        <button onclick="startCreatorQuizz()" class="btn-duolingo flex-1 min-w-[180px] bg-purple-600 hover:bg-purple-500 text-white font-black py-3.5 px-4 rounded-2xl text-sm">
-                            <i class="fa-solid fa-gamepad"></i> Làm Quizz Đối Chiếu Ngay
-                        </button>
-                        <button onclick="saveModularUnitToMap()" class="btn-duolingo flex-1 min-w-[180px] bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 px-4 rounded-2xl text-sm">
-                            <i class="fa-solid fa-floppy-disk"></i> Lưu Vào Bản Đồ Đề Đã Tạo
-                        </button>
+                        <textarea id="mod-sentences" rows="4" placeholder="We are proud of our craft village." class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-xs text-white font-mono"></textarea>
                     </div>
                 </div>
 
-                <div id="creator-quizz-box" class="hidden game-card p-6 space-y-4 border-purple-500/50">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold uppercase text-purple-300"><i class="fa-solid fa-bolt"></i> Chế Độ Quizz Đối Chiếu Đáp Án</span>
-                        <span class="text-xs font-black text-emerald-400">Điểm: <span id="quizz-score">0</span> • <span id="quizz-progress-label">Câu 1/1</span></span>
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-extrabold text-blue-400">Phần 2: Câu hỏi trắc nghiệm (Câu 1: ... A. ... B. ...)</label>
+                        <label class="text-[11px] text-cyan-400 cursor-pointer hover:underline"><i class="fa-solid fa-upload"></i> File đề <input type="file" class="hidden" onchange="loadPartFile(event, 'mod-questions')"></label>
                     </div>
-                    <div id="quizz-stage-body" class="space-y-4"></div>
+                    <textarea id="mod-questions" oninput="updateAnswerMatchPreview()" rows="6" placeholder="Câu 1: She _____ to school every day.&#10;A. go&#10;B. goes&#10;C. going&#10;D. went" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-xs text-white font-mono"></textarea>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-extrabold text-purple-400">Phần 4: Đáp án riêng (VD: 1.B 2.A 3.C)</label>
+                        <label class="text-[11px] text-cyan-400 cursor-pointer hover:underline"><i class="fa-solid fa-upload"></i> File đáp án <input type="file" class="hidden" onchange="loadPartFile(event, 'mod-answers')"></label>
+                    </div>
+                    <textarea id="mod-answers" oninput="updateAnswerMatchPreview()" rows="2" placeholder="1.B  2.A  3.C" class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-xs text-white font-mono"></textarea>
+                    <p id="mod-match-summary" class="hidden text-xs font-bold text-emerald-400"></p>
+                </div>
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <button onclick="startCreatorQuizz()" class="btn-duolingo flex-1 bg-purple-600 hover:bg-purple-500 text-white font-black py-3 rounded-xl text-sm"><i class="fa-solid fa-bolt"></i> Làm Quizz Ngay</button>
+                    <button onclick="saveModularUnitToMap()" class="btn-duolingo flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl text-sm"><i class="fa-solid fa-floppy-disk"></i> Lưu Vào Bản Đồ</button>
                 </div>
             </div>
 
-            <!-- CLASSES VIEW -->
-            <div id="view-classes" class="hidden space-y-6">
-                <div id="teacher-create-class-card" class="hidden game-card p-5 space-y-3">
-                    <div class="flex items-center justify-between">
+            <div id="creator-quizz-box" class="hidden game-card p-5 space-y-4 border-purple-500/50">
+                <div class="flex justify-between items-center">
+                    <span id="quizz-progress-label" class="text-xs font-black text-purple-400">Câu 1</span>
+                    <span class="text-xs font-black text-emerald-400">Điểm: <span id="quizz-score">0</span></span>
+                </div>
+                <div id="quizz-stage-body" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: LỚP HỌC -->
+        <section id="view-classes" class="hidden space-y-4">
+            <div id="teacher-create-class-card" class="hidden game-card p-5 space-y-3">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-chalkboard-user text-purple-400"></i> Tạo Lớp Học Mới</h2>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="new-class-name" placeholder="Nhập tên lớp (VD: Lớp 9A1 - Anh nâng cao)" class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <button onclick="createNewClass()" class="btn-duolingo bg-purple-600 hover:bg-purple-500 text-white font-black px-5 py-2.5 rounded-xl text-sm shrink-0">+ Tạo Lớp</button>
+                </div>
+            </div>
+            <div id="classes-list-container" class="space-y-4"></div>
+        </section>
+
+        <!-- TAB 4: CỬA HÀNG -->
+        <section id="view-shop" class="hidden space-y-4">
+            <div class="game-card p-5 space-y-4">
+                <div>
+                    <h2 class="text-lg font-black text-white">Cửa Hàng Vật Phẩm</h2>
+                    <p id="shop-subtitle" class="text-xs text-gray-400">Dùng xu vàng để hồi tim hoặc nhân kinh nghiệm</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
                         <div>
-                            <span class="text-[11px] font-extrabold uppercase text-purple-400"><i class="fa-solid fa-chalkboard-user"></i> Giáo viên & Admin</span>
-                            <h2 class="text-lg font-black text-white">Tạo Lớp Học Mới</h2>
+                            <h3 class="font-black text-white text-sm">❤️ Hồi đầy 10 Trái Tim</h3>
+                            <p class="text-xs text-gray-400">Khôi phục lập tức 10/10 tim</p>
                         </div>
+                        <button onclick="buyHearts()" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm shrink-0"><i class="fa-solid fa-coins"></i> 30</button>
                     </div>
-                    <div class="flex flex-col sm:flex-row gap-2.5">
-                        <input type="text" id="new-class-name" placeholder="VD: Lớp 9A1 - Global Success" class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
-                        <button onclick="createNewClass()" class="btn-duolingo bg-emerald-600 hover:bg-emerald-500 text-white font-black px-5 py-2.5 rounded-xl text-sm shrink-0">
-                            <i class="fa-solid fa-plus"></i> Tạo lớp
-                        </button>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-black text-white text-sm">🛡️ Khiên Bảo Vệ Tim</h3>
+                            <p class="text-xs text-gray-400">Chặn 1 lần trả lời sai không mất tim</p>
+                        </div>
+                        <button onclick="buyShield()" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm shrink-0"><i class="fa-solid fa-coins"></i> 50</button>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-black text-white text-sm">❤️‍🔥 Vô Hạn Trái Tim (15p)</h3>
+                            <p id="shop-inf-hearts-status" class="text-[11px] text-gray-400">Chưa kích hoạt</p>
+                        </div>
+                        <button id="btn-buy-infHearts" onclick="buyTimedBoost('infHearts', 10000, 15)" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm shrink-0"><i class="fa-solid fa-coins"></i> 10000</button>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-black text-white text-sm">⚡ x2 Kinh Nghiệm (15p)</h3>
+                            <p id="shop-xp2-status" class="text-[11px] text-gray-400">Chưa kích hoạt</p>
+                        </div>
+                        <button id="btn-buy-xp2" onclick="buyTimedBoost('xp2', 5000, 15)" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm shrink-0"><i class="fa-solid fa-coins"></i> 5000</button>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-black text-white text-sm">🔥 x3 Kinh Nghiệm (15p)</h3>
+                            <p id="shop-xp3-status" class="text-[11px] text-gray-400">Chưa kích hoạt</p>
+                        </div>
+                        <button id="btn-buy-xp3" onclick="buyTimedBoost('xp3', 7500, 15)" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm shrink-0"><i class="fa-solid fa-coins"></i> 7500</button>
+                    </div>
+
+                    <div class="bg-gray-900/90 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-black text-white text-sm">🚀 x5 Kinh Nghiệm (15p)</h3>
+                            <p id="shop-xp5-status" class="text-[11px] text-gray-400">Chưa kích hoạt</p>
+                        </div>
+                        <button id="btn-buy-xp5" onclick="buyTimedBoost('xp5', 12500, 15)" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm shrink-0"><i class="fa-solid fa-coins"></i> 12500</button>
                     </div>
                 </div>
-
-                <div id="classes-list-container" class="space-y-4"></div>
             </div>
+        </section>
 
-            <!-- SHOP VIEW -->
-            <div id="view-shop" class="hidden space-y-6">
-                <div class="bg-[#202f36] p-6 rounded-2xl border border-gray-800 text-center">
-                    <h2 class="text-2xl font-black text-white mb-2"><i class="fa-solid fa-store text-yellow-400"></i> Cửa Hàng Vật Phẩm</h2>
-                    <p id="shop-subtitle" class="text-sm text-gray-400">Dùng xu vàng để hồi phục trái tim, mua khiên hoặc kích hoạt vật phẩm có thời hạn!</p>
+        <!-- TAB 5: BẢNG XẾP HẠNG -->
+        <section id="view-leaderboard" class="hidden space-y-4">
+            <div class="game-card p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-black text-white"><i class="fa-solid fa-ranking-star text-yellow-400"></i> Bảng Xếp Hạng Tuần</h2>
+                        <p id="leaderboard-subtitle" class="text-xs text-gray-400"></p>
+                    </div>
+                    <span id="leaderboard-total-badge" class="px-3 py-1 rounded-full bg-gray-800 text-xs font-bold text-cyan-300">0 người dùng</span>
                 </div>
+                <p id="leaderboard-reset-info" class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2"></p>
+                <div class="flex gap-2">
+                    <input type="text" id="lookup-user-input" placeholder="Tìm nhanh hồ sơ bằng User ID (VD: USR-1234) hoặc Gmail..." class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2 text-xs text-white font-mono">
+                    <button onclick="openUserProfileFromLookup()" class="btn-duolingo bg-cyan-600 hover:bg-cyan-500 text-white font-black px-4 py-2 rounded-xl text-xs shrink-0">Xem hồ sơ</button>
+                </div>
+            </div>
+            <div id="leaderboard-list" class="space-y-2.5"></div>
+        </section>
 
+        <!-- TAB 6: CỘNG ĐỒNG -->
+        <section id="view-social" class="hidden space-y-4">
+            <div class="game-card p-5 space-y-4">
+                <h2 class="text-lg font-black text-white"><i class="fa-solid fa-users text-cyan-400"></i> Bạn Bè & Theo Dõi</h2>
+                <div class="flex gap-2">
+                    <input type="text" id="follow-userid-input" placeholder="Nhập User ID bạn bè (VD: USR-1234)" class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2 text-xs text-white font-mono">
+                    <button onclick="followByUserId()" class="btn-duolingo bg-emerald-600 hover:bg-emerald-500 text-white font-black px-4 py-2 rounded-xl text-xs shrink-0">+ Theo dõi</button>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="game-card p-5 flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-red-500/20 text-red-500 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-heart"></i></div>
-                            <div>
-                                <h3 class="font-bold text-white text-base">Hồi phục 10 Tim</h3>
-                                <p class="text-xs text-gray-400">Đầy lại thanh trái tim ngay lập tức</p>
-                            </div>
-                        </div>
-                        <button onclick="buyHearts()" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm flex items-center gap-1">
-                            <i class="fa-solid fa-coins"></i> 30
-                        </button>
+                    <div class="space-y-2">
+                        <p class="text-xs font-extrabold text-gray-300">Đang theo dõi (<span id="following-count">0</span>)</p>
+                        <div id="following-list" class="space-y-1.5"></div>
                     </div>
-
-                    <div class="game-card p-5 flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center text-2xl"><i class="fa-solid fa-shield-halved"></i></div>
-                            <div>
-                                <h3 class="font-bold text-white text-base">Khiên Bảo Vệ Tim</h3>
-                                <p class="text-xs text-gray-400">Chống mất 1 tim khi trả lời sai</p>
-                            </div>
-                        </div>
-                        <button onclick="buyShield()" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm flex items-center gap-1">
-                            <i class="fa-solid fa-coins"></i> 50
-                        </button>
-                    </div>
-
-                    <div class="game-card p-5 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-14 h-14 bg-rose-500/20 text-rose-400 rounded-2xl flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-infinity"></i></div>
-                            <div>
-                                <h3 class="font-bold text-white text-base">Vô Hạn Trái Tim (15 Phút)</h3>
-                                <p id="shop-inf-hearts-status" class="text-[11px] text-rose-300 font-bold mt-0.5">Chưa kích hoạt</p>
-                            </div>
-                        </div>
-                        <button id="btn-buy-infHearts" onclick="buyTimedBoost('infHearts', 10000, 15)" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm flex items-center gap-1 shrink-0">
-                            <i class="fa-solid fa-coins"></i> 10000
-                        </button>
-                    </div>
-
-                    <div class="game-card p-5 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-14 h-14 bg-purple-500/20 text-purple-400 rounded-2xl flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-bolt"></i></div>
-                            <div>
-                                <h3 class="font-bold text-white text-base">x2 Kinh Nghiệm (15 Phút)</h3>
-                                <p id="shop-xp2-status" class="text-[11px] text-purple-300 font-bold mt-0.5">Chưa kích hoạt</p>
-                            </div>
-                        </div>
-                        <button id="btn-buy-xp2" onclick="buyTimedBoost('xp2', 5000, 15)" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm flex items-center gap-1 shrink-0">
-                            <i class="fa-solid fa-coins"></i> 5000
-                        </button>
-                    </div>
-
-                    <div class="game-card p-5 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-14 h-14 bg-amber-500/20 text-amber-400 rounded-2xl flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-fire-flame-curved"></i></div>
-                            <div>
-                                <h3 class="font-bold text-white text-base">x3 Kinh Nghiệm (15 Phút)</h3>
-                                <p id="shop-xp3-status" class="text-[11px] text-amber-300 font-bold mt-0.5">Chưa kích hoạt</p>
-                            </div>
-                        </div>
-                        <button id="btn-buy-xp3" onclick="buyTimedBoost('xp3', 7500, 15)" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm flex items-center gap-1 shrink-0">
-                            <i class="fa-solid fa-coins"></i> 7500
-                        </button>
-                    </div>
-
-                    <div class="game-card p-5 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-14 h-14 bg-cyan-500/20 text-cyan-400 rounded-2xl flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-rocket"></i></div>
-                            <div>
-                                <h3 class="font-bold text-white text-base">x5 Kinh Nghiệm (15 Phút)</h3>
-                                <p id="shop-xp5-status" class="text-[11px] text-cyan-300 font-bold mt-0.5">Chưa kích hoạt</p>
-                            </div>
-                        </div>
-                        <button id="btn-buy-xp5" onclick="buyTimedBoost('xp5', 12500, 15)" class="btn-duolingo bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-extrabold px-4 py-2 rounded-xl text-sm flex items-center gap-1 shrink-0">
-                            <i class="fa-solid fa-coins"></i> 12500
-                        </button>
+                    <div class="space-y-2">
+                        <p class="text-xs font-extrabold text-gray-300">Người theo dõi (<span id="followers-count">0</span>)</p>
+                        <div id="followers-list" class="space-y-1.5"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- LEADERBOARD VIEW -->
-            <div id="view-leaderboard" class="hidden space-y-6">
-                <div class="bg-[#202f36] p-6 rounded-2xl border border-gray-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="game-card p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black text-white">Bảng Tin Danh Hiệu</h3>
+                    <div class="flex gap-1.5">
+                        <button id="btn-feed-all" onclick="setFeedFilter('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white">Tất cả</button>
+                        <button id="btn-feed-following" onclick="setFeedFilter('following')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-gray-800 text-gray-300">Đang theo dõi</button>
+                    </div>
+                </div>
+                <div id="newsfeed-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- TAB 7: DANH HIỆU -->
+        <section id="view-badges" class="hidden space-y-4">
+            <div class="game-card p-5">
+                <h2 class="text-lg font-black text-white mb-1">Bộ Sưu Tập Danh Hiệu</h2>
+                <p class="text-xs text-gray-400">Hoàn thành Đấu Boss từng Unit để mở khóa danh hiệu</p>
+            </div>
+            <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- TAB 8: HỒ SƠ CÁ NHÂN -->
+        <section id="view-profile" class="hidden space-y-4">
+            <div class="game-card p-6 space-y-5">
+                <div class="flex items-center gap-4">
+                    <div id="prof-avatar" class="w-16 h-16 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl font-black shrink-0">E69</div>
                     <div>
-                        <h2 class="text-2xl font-black text-white"><i class="fa-solid fa-ranking-star text-yellow-400"></i> Bảng Xếp Hạng Tuần</h2>
-                        <p id="leaderboard-subtitle" class="text-xs sm:text-sm text-gray-400 mt-1">Tự động reset vào 17:00 Chủ nhật hằng tuần • Mỗi tuần xét 1 lần: trên 5.000 XP nhận Rebirth • Max Lv.3600.</p>
-                        <p id="leaderboard-reset-info" class="text-xs font-bold text-amber-300 mt-1.5"></p>
-                    </div>
-                    <span id="leaderboard-total-badge" class="px-3 py-1 rounded-full bg-gray-800 text-xs font-extrabold text-cyan-300">0 người dùng</span>
-                </div>
-                <div id="leaderboard-list" class="space-y-3"></div>
-            </div>
-
-            <!-- SOCIAL / NEWSFEED VIEW -->
-            <div id="view-social" class="hidden space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                    <div class="lg:col-span-5 game-card p-5 space-y-4">
-                        <div>
-                            <h2 class="text-lg font-black text-white flex items-center gap-2">
-                                <i class="fa-solid fa-user-plus text-cyan-400"></i> Theo Dõi Bạn Bè Qua User ID
-                            </h2>
-                            <p class="text-xs text-gray-400 mt-0.5">Nhập User ID để theo dõi và xem danh hiệu mới của bạn bè.</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="text" id="follow-userid-input" placeholder="VD: USR-1234" class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white font-mono focus:border-cyan-400 focus:outline-none">
-                            <button onclick="followByUserId()" class="btn-duolingo bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-black px-4 py-2 rounded-xl text-xs shrink-0">
-                                Theo dõi
-                            </button>
-                        </div>
-                        <div class="space-y-2">
-                            <h3 class="text-xs font-extrabold text-gray-300 uppercase">Đang theo dõi (<span id="following-count">0</span>)</h3>
-                            <div id="following-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
-                        </div>
-                        <div class="space-y-2 pt-2 border-t border-gray-800">
-                            <h3 class="text-xs font-extrabold text-gray-400 uppercase">Người theo dõi bạn (<span id="followers-count">0</span>)</h3>
-                            <div id="followers-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-7 game-card p-5 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h2 class="text-lg font-black text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-newspaper text-yellow-400"></i> Bảng Tin Danh Hiệu
-                                </h2>
-                                <p class="text-xs text-gray-400 mt-0.5">Mỗi khi nhận danh hiệu/huy hiệu mới, hệ thống tự động chia sẻ lên đây.</p>
-                            </div>
-                            <div class="flex gap-1.5 bg-gray-900 p-1 rounded-xl border border-gray-700">
-                                <button onclick="setFeedFilter('all')" id="btn-feed-all" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white">Tất cả</button>
-                                <button onclick="setFeedFilter('following')" id="btn-feed-following" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-gray-800 text-gray-300">Đang theo dõi</button>
-                            </div>
-                        </div>
-                        <div id="newsfeed-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+                        <h2 id="prof-username" class="text-xl font-black text-white">Người dùng</h2>
+                        <span id="prof-role-badge" class="inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">Học sinh</span>
+                        <p class="text-xs text-cyan-400 font-mono font-bold mt-1">User ID: <span id="prof-userid">---</span></p>
+                        <p id="prof-email" class="text-xs text-gray-400"></p>
                     </div>
                 </div>
-            </div>
 
-            <!-- BADGES VIEW -->
-            <div id="view-badges" class="hidden space-y-6">
-                <div class="bg-[#202f36] p-6 rounded-2xl border border-gray-800 text-center">
-                    <h2 class="text-2xl font-black text-white mb-2"><i class="fa-solid fa-trophy text-yellow-400"></i> Phòng Trưng bày Huy Hiệu & Danh Hiệu</h2>
-                    <p class="text-sm text-gray-400">Chinh phục các Unit để nhận danh hiệu — mỗi danh hiệu mới sẽ tự động chia sẻ lên Bảng tin.</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="bg-gray-900 p-3.5 rounded-2xl border border-gray-800">
+                        <span id="prof-score" class="block text-lg font-black text-yellow-400">0</span>
+                        <span class="text-xs text-gray-400">Tổng XP</span>
+                    </div>
+                    <div class="bg-gray-900 p-3.5 rounded-2xl border border-gray-800">
+                        <span id="prof-rebirth" class="block text-lg font-black text-fuchsia-400">0</span>
+                        <span class="text-xs text-gray-400">Rebirth</span>
+                    </div>
+                    <div class="bg-gray-900 p-3.5 rounded-2xl border border-gray-800">
+                        <span id="prof-hearts" class="block text-lg font-black text-red-400">10</span>
+                        <span class="text-xs text-gray-400">Trái tim</span>
+                    </div>
+                    <div class="bg-gray-900 p-3.5 rounded-2xl border border-gray-800">
+                        <span id="prof-streak" class="block text-lg font-black text-orange-400">0</span>
+                        <span class="text-xs text-gray-400">Chuỗi ngày</span>
+                    </div>
                 </div>
-                <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+
+                <!-- BẢNG CỘNG XP RIÊNG CHO ADMIN -->
+                <div id="admin-xp-boost-card" class="hidden bg-rose-950/20 border border-rose-500/40 rounded-2xl p-4 space-y-3">
+                    <h3 class="text-sm font-black text-rose-300"><i class="fa-solid fa-bolt"></i> Bảng Điều Khiển XP (ADMIN)</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="adminAddPresetXp(500)" class="btn-duolingo bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">+500 XP</button>
+                        <button onclick="adminAddPresetXp(5000)" class="btn-duolingo bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">+5.000 XP</button>
+                        <button onclick="adminAddPresetXp(50000)" class="btn-duolingo bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs">+50.000 XP</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="number" id="admin-custom-xp-input" min="1" placeholder="Nhập số XP tùy ý..." class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                        <button onclick="adminAddCustomXp()" class="btn-duolingo bg-amber-500 text-gray-950 font-black px-4 py-2 rounded-xl text-xs">Cộng XP</button>
+                    </div>
+                </div>
+
+                <button onclick="logoutUser()" class="btn-duolingo w-full bg-gray-800 hover:bg-red-600/80 text-white font-black py-3 rounded-xl text-sm"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>
             </div>
+        </section>
 
-            <!-- PROFILE VIEW -->
-            <div id="view-profile" class="hidden space-y-6">
-                <div class="game-card p-6 text-center space-y-4">
-                    <div class="w-20 h-20 bg-emerald-500 rounded-full mx-auto flex items-center justify-center text-3xl font-black text-white shadow-xl" id="prof-avatar">E69</div>
-                    <div>
-                        <h2 id="prof-username" class="text-xl font-black text-white">Học Sinh Chăm Chỉ</h2>
-                        <p id="prof-role-badge" class="inline-block mt-1 px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">Học sinh</p>
-                        <p class="text-xs text-cyan-300 font-mono font-bold mt-1.5">User ID: <span id="prof-userid">---</span> • Rebirth: <span id="prof-rebirth" class="text-fuchsia-300">0</span></p>
-                        <p id="prof-email" class="text-xs text-emerald-400 font-bold mt-1 break-all">Chương trình Tiếng Anh THCS Global Success</p>
-                    </div>
-                    <div class="grid grid-cols-3 gap-3 pt-4 border-t border-gray-800 text-center">
-                        <div class="bg-gray-800/50 p-3 rounded-xl min-w-0 overflow-hidden"><span id="prof-score" class="block text-sm sm:text-lg font-black text-yellow-400 break-all">0</span><span class="text-xs text-gray-400">Tổng XP</span></div>
-                        <div class="bg-gray-800/50 p-3 rounded-xl min-w-0 overflow-hidden"><span id="prof-hearts" class="block text-base sm:text-xl font-black text-red-500">10</span><span class="text-xs text-gray-400">Tim hiện tại</span></div>
-                        <div class="bg-gray-800/50 p-3 rounded-xl min-w-0 overflow-hidden"><span id="prof-streak" class="block text-base sm:text-xl font-black text-orange-400">0</span><span class="text-xs text-gray-400">Chuỗi ngày</span></div>
-                    </div>
+        <!-- TAB 9: CÀI ĐẶT & KHU LƯU TRỮ -->
+        <section id="view-settings" class="hidden space-y-4">
+            <div class="game-card p-5 space-y-4">
+                <div>
+                    <h2 class="text-lg font-black text-white"><i class="fa-solid fa-vault text-cyan-400"></i> Khu Lưu Trữ & Đồng Bộ Tài Khoản</h2>
+                    <p id="vault-summary-text" class="text-xs text-gray-400 mt-1">Tự động lưu cục bộ toàn bộ tài khoản và tiến trình.</p>
+                </div>
 
-                    <div class="bg-gray-900/70 border border-cyan-500/30 rounded-2xl p-4 text-left space-y-2.5">
-                        <label class="block text-xs font-extrabold text-cyan-300"><i class="fa-solid fa-id-card"></i> Xem Hồ Sơ Người Dùng Khác (nhập User ID hoặc Email):</label>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="text" id="lookup-user-input" placeholder="VD: USR-1234 hoặc ten@gmail.com" class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white focus:border-cyan-400 focus:outline-none">
-                            <button onclick="openUserProfileFromLookup()" class="btn-duolingo bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-black px-4 py-2 rounded-xl text-xs shrink-0">
-                                <i class="fa-solid fa-eye"></i> Xem Hồ Sơ
-                            </button>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="copyBackupCodeToClipboard()" class="btn-duolingo bg-cyan-600 hover:bg-cyan-500 text-white font-black px-4 py-2 rounded-xl text-xs"><i class="fa-solid fa-copy"></i> Copy mã sao lưu</button>
+                    <button onclick="downloadBackupJsonFile()" class="btn-duolingo bg-emerald-600 hover:bg-emerald-500 text-white font-black px-4 py-2 rounded-xl text-xs"><i class="fa-solid fa-download"></i> Tải file .JSON</button>
+                    <label class="btn-duolingo bg-gray-800 hover:bg-gray-700 text-white font-black px-4 py-2 rounded-xl text-xs cursor-pointer"><i class="fa-solid fa-file-import"></i> Nhập file .JSON <input type="file" accept=".json" class="hidden" onchange="importBackupFromFile(event)"></label>
+                    <button onclick="pushVaultToAppsScript()" class="btn-duolingo bg-purple-600 hover:bg-purple-500 text-white font-black px-4 py-2 rounded-xl text-xs"><i class="fa-solid fa-cloud-arrow-up"></i> Đẩy Lên Apps Script</button>
+                    <button onclick="pullVaultFromAppsScript()" class="btn-duolingo bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2 rounded-xl text-xs"><i class="fa-solid fa-cloud-arrow-down"></i> Tải Về Từ Apps Script</button>
+                </div>
 
-                    <div id="admin-xp-boost-card" class="hidden bg-rose-950/25 border border-rose-500/40 rounded-2xl p-4 text-left space-y-3">
-                        <div>
-                            <span class="text-[11px] font-black uppercase text-rose-300"><i class="fa-solid fa-bolt"></i> Quyền ADMIN • Level tối đa: 3600</span>
-                            <h3 class="text-sm font-black text-white mt-0.5">Tăng Kinh Nghiệm (XP) Cho Bản Thân Tùy Ý</h3>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="number" id="admin-custom-xp-input" min="1" placeholder="Nhập số XP muốn cộng thêm..." class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white font-mono focus:border-rose-400 focus:outline-none">
-                            <button onclick="adminAddCustomXp()" class="btn-duolingo bg-rose-600 hover:bg-rose-500 text-white font-black px-4 py-2 rounded-xl text-xs shrink-0">
-                                <i class="fa-solid fa-plus"></i> Cộng XP
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button onclick="adminAddPresetXp(100)" class="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-extrabold text-yellow-300">+100 XP</button>
-                            <button onclick="adminAddPresetXp(1000)" class="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-extrabold text-yellow-300">+1,000 XP</button>
-                            <button onclick="adminAddPresetXp(50000)" class="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-extrabold text-yellow-300">+50,000 XP</button>
-                            <button onclick="adminAddPresetXp(360000)" class="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-extrabold text-rose-300">Max Lv.3600</button>
-                        </div>
-                    </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-gray-300">Mã sao lưu hiện tại (E69BK1:...):</label>
+                    <textarea id="settings-backup-box" rows="3" readonly class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-xs text-cyan-300 font-mono"></textarea>
+                </div>
 
-                    <div class="flex flex-wrap justify-center gap-3 pt-2">
-                        <button onclick="switchTab('settings')" class="px-5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-bold text-emerald-300 transition"><i class="fa-solid fa-gear"></i> Cài đặt</button>
-                        <button onclick="logoutUser()" class="px-5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-bold text-cyan-300 transition"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>
+                <div class="space-y-2 pt-2 border-t border-gray-800">
+                    <label class="block text-xs font-bold text-gray-300">Dán mã sao lưu hoặc JSON từ thiết bị khác để khôi phục:</label>
+                    <textarea id="settings-restore-box" rows="3" placeholder="Dán mã E69BK1:... hoặc nội dung JSON vào đây..." class="w-full bg-gray-900 border border-gray-700 rounded-xl p-3 text-xs text-white font-mono"></textarea>
+                    <button onclick="restoreBackupFromTextarea('settings-restore-box')" class="btn-duolingo bg-amber-500 hover:bg-amber-400 text-gray-950 font-black px-4 py-2 rounded-xl text-xs">Khôi phục dữ liệu</button>
+                </div>
+
+                <p id="non-admin-settings-note" class="text-xs text-gray-500 italic">Các tùy chọn quản trị hệ thống chỉ hiển thị với tài khoản ADMIN.</p>
+
+                <!-- VÙNG QUẢN TRỊ ADMIN -->
+                <div id="admin-danger-zone" class="hidden bg-red-950/20 border border-red-500/40 rounded-2xl p-4 space-y-2.5">
+                    <h3 class="text-sm font-black text-red-400"><i class="fa-solid fa-triangle-exclamation"></i> Vùng Quản Trị ADMIN: Xóa Tiến Trình Người Dùng</h3>
+                    <p class="text-xs text-gray-300">Nhập User ID (VD: USR-1234) của Giáo viên hoặc Học sinh để xóa dữ liệu:</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="admin-delete-target-id" placeholder="USR-1234" class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                        <button onclick="adminDeleteTargetUserData()" class="btn-duolingo bg-red-600 hover:bg-red-500 text-white font-black px-4 py-2 rounded-xl text-xs shrink-0">Xóa dữ liệu</button>
                     </div>
                 </div>
             </div>
+        </section>
 
-            <!-- SETTINGS VIEW -->
-            <div id="view-settings" class="hidden space-y-6">
-                <div class="game-card p-6 space-y-5">
-                    <div>
-                        <h2 class="text-xl font-black text-white flex items-center gap-2">
-                            <i class="fa-solid fa-gear text-emerald-400"></i> Cài Đặt Hệ Thống
-                        </h2>
-                        <p class="text-xs text-gray-400 mt-1">Tùy chỉnh thiết lập ứng dụng, sao lưu chuyển trình duyệt và các công cụ quản trị.</p>
-                    </div>
-
-                    <div class="bg-gray-900/70 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-3">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-white">Âm thanh phát âm tiếng Anh</h3>
-                            <p class="text-xs text-gray-400">Tự động đọc từ vựng khi học thẻ từ mới.</p>
-                        </div>
-                        <button onclick="toggleAudio()" class="px-4 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-bold text-emerald-300 transition shrink-0">
-                            <i class="fa-solid fa-volume-high mr-1"></i> Bật / Tắt âm
-                        </button>
-                    </div>
-
-                    <div class="bg-cyan-950/20 border border-cyan-500/30 rounded-2xl p-4 space-y-3">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-cyan-300"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Chuyển Tài Khoản & Dữ Liệu Sang Trình Duyệt Khác (Google Chrome)</h3>
-                            <p class="text-xs text-gray-300 mt-1">
-                                Dữ liệu lưu trực tiếp trên trình duyệt nên mở ở Chrome sẽ trống nếu chưa chuyển. Hãy xuất mã/file ở trình duyệt cũ rồi dán/tải vào Chrome.
-                            </p>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button onclick="copyBackupCodeToClipboard()" class="btn-duolingo bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-black px-4 py-2 rounded-xl text-xs">
-                                <i class="fa-solid fa-copy mr-1"></i> Copy Mã Sao Lưu
-                            </button>
-                            <button onclick="downloadBackupJsonFile()" class="btn-duolingo bg-emerald-600 hover:bg-emerald-500 text-white font-black px-4 py-2 rounded-xl text-xs">
-                                <i class="fa-solid fa-download mr-1"></i> Tải File (.json)
-                            </button>
-                            <label class="btn-duolingo cursor-pointer bg-gray-800 hover:bg-gray-700 text-cyan-300 font-black px-4 py-2 rounded-xl text-xs">
-                                <i class="fa-solid fa-file-import mr-1"></i> Nhập File (.json)
-                                <input type="file" accept=".json,application/json" onchange="importBackupFromFile(event)" class="hidden">
-                            </label>
-                        </div>
-                        <textarea id="settings-backup-box" rows="2" placeholder="Mã sao lưu sẽ hiện ở đây hoặc dán mã sao lưu để khôi phục..." class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-xs text-gray-200 font-mono focus:border-cyan-400 focus:outline-none"></textarea>
-                        <button onclick="restoreBackupFromTextarea('settings-backup-box')" class="btn-duolingo bg-purple-600 hover:bg-purple-500 text-white font-black px-4 py-2 rounded-xl text-xs">
-                            <i class="fa-solid fa-rotate-left mr-1"></i> Khôi Phục Từ Mã Ở Ô Trên
-                        </button>
-                    </div>
-
-                    <div id="admin-danger-zone" class="hidden bg-red-950/30 border-2 border-red-500/50 rounded-2xl p-5 space-y-3">
-                        <div>
-                            <span class="text-[11px] font-black uppercase text-red-400"><i class="fa-solid fa-shield-halved"></i> Chỉ dành cho ADMIN</span>
-                            <h3 class="text-base font-black text-white mt-0.5">Xóa Tiến Trình & Dữ Liệu Theo ID Giáo Viên / Học Sinh</h3>
-                            <p class="text-xs text-red-200/85 mt-1">
-                                Nhập <b>User ID</b> của <b>Giáo viên</b> hoặc <b>Học sinh</b> để xóa toàn bộ tiến trình và dữ liệu của tài khoản đó. Tài khoản và dữ liệu của <b>ADMIN</b> luôn được giữ nguyên.
-                            </p>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label class="block text-xs font-extrabold text-red-300">ID Giáo viên hoặc Học sinh (VD: USR-1234):</label>
-                            <input type="text" id="admin-delete-target-id" placeholder="Nhập User ID giáo viên hoặc học sinh..." class="w-full bg-gray-950 border border-red-700/70 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white font-mono focus:border-red-400 focus:outline-none">
-                        </div>
-
-                        <button onclick="adminDeleteTargetUserData()" class="btn-duolingo bg-red-600 hover:bg-red-500 text-white font-black px-5 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-2">
-                            <i class="fa-solid fa-trash-can"></i> Xóa Tiến Trình & Dữ Liệu Theo ID
-                        </button>
-                    </div>
-
-                    <div id="non-admin-settings-note" class="bg-gray-900/50 border border-gray-800 rounded-2xl p-4 text-xs text-gray-400">
-                        <i class="fa-solid fa-lock text-gray-500 mr-1"></i> Tính năng <b>Xóa tiến trình và dữ liệu theo ID giáo viên/học sinh</b> chỉ khả dụng cho tài khoản <b>ADMIN</b>.
-                    </div>
-                </div>
-            </div>
-        </main>
-
-        <!-- MODAL XEM HỒ SƠ NGƯỜI DÙNG KHÁC -->
-        <div id="user-profile-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
-            <div class="game-card max-w-md w-full p-6 space-y-4 relative">
-                <button onclick="closeUserProfileModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-lg">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-                <div id="other-profile-body" class="space-y-4"></div>
-            </div>
-        </div>
-
-        <!-- LESSON MODAL -->
-        <div id="lesson-modal" class="fixed inset-0 z-50 bg-[#131f24] hidden flex flex-col">
-            <header class="bg-[#202f36] px-4 py-3 border-b border-gray-800 flex items-center justify-between">
-                <button onclick="closeLesson()" class="text-gray-400 hover:text-white text-lg px-2 py-1"><i class="fa-solid fa-xmark"></i> Thoát</button>
-                <div class="w-1/2 bg-gray-700 h-3 rounded-full overflow-hidden"><div id="lesson-progress" class="bg-emerald-500 h-full w-0 transition-all duration-300"></div></div>
-                <div class="flex items-center gap-2 text-red-500 font-bold"><i class="fa-solid fa-heart"></i> <span id="modal-hearts">10</span></div>
-            </header>
-            <div id="lesson-content" class="flex-1 max-w-2xl w-full mx-auto p-4 flex flex-col justify-center overflow-y-auto"></div>
-        </div>
-
-        <!-- BOTTOM NAVIGATION -->
-        <nav class="fixed bottom-0 left-0 right-0 bg-[#131f24]/95 backdrop-blur border-t border-gray-800 py-2 z-40">
-            <div class="max-w-4xl mx-auto flex justify-around">
-                <button onclick="switchTab('map')" id="nav-map" class="flex flex-col items-center text-emerald-400 transition"><i class="fa-solid fa-map text-lg"></i><span class="text-[11px] font-bold mt-1">Bản đồ</span></button>
-                <button onclick="switchTab('upload')" id="nav-upload" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-layer-group text-lg"></i><span class="text-[11px] font-bold mt-1">Tạo Đề</span></button>
-                <button onclick="switchTab('classes')" id="nav-classes" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-chalkboard text-lg"></i><span class="text-[11px] font-bold mt-1">Lớp học</span></button>
-                <button onclick="switchTab('shop')" id="nav-shop" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-store text-lg"></i><span class="text-[11px] font-bold mt-1">Cửa hàng</span></button>
-                <button onclick="switchTab('leaderboard')" id="nav-leaderboard" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-ranking-star text-lg"></i><span class="text-[11px] font-bold mt-1">Xếp hạng</span></button>
-                <button onclick="switchTab('social')" id="nav-social" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-newspaper text-lg"></i><span class="text-[11px] font-bold mt-1">Bảng tin</span></button>
-                <button onclick="switchTab('badges')" id="nav-badges" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-trophy text-lg"></i><span class="text-[11px] font-bold mt-1">Huy hiệu</span></button>
-                <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-user text-lg"></i><span class="text-[11px] font-bold mt-1">Hồ sơ</span></button>
-                <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-gear text-lg"></i><span class="text-[11px] font-bold mt-1">Cài đặt</span></button>
+        <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG -->
+        <nav class="fixed bottom-0 inset-x-0 bg-[#18242a]/95 backdrop-blur border-t border-gray-800 py-2 px-2 z-30">
+            <div class="max-w-4xl mx-auto grid grid-cols-9 gap-1 text-[10px] sm:text-xs font-bold">
+                <button id="nav-map" onclick="switchTab('map')" class="flex flex-col items-center text-emerald-400 transition"><i class="fa-solid fa-map text-base mb-0.5"></i><span>Học</span></button>
+                <button id="nav-upload" onclick="switchTab('upload')" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-file-circle-plus text-base mb-0.5"></i><span>Tạo Đề</span></button>
+                <button id="nav-classes" onclick="switchTab('classes')" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-chalkboard text-base mb-0.5"></i><span>Lớp</span></button>
+                <button id="nav-shop" onclick="switchTab('shop')" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-store text-base mb-0.5"></i><span>Shop</span></button>
+                <button id="nav-leaderboard" onclick="switchTab('leaderboard')" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-trophy text-base mb-0.5"></i><span>BXH</span></button>
+                <button id="nav-social" onclick="switchTab('social')" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-user-group text-base mb-0.5"></i><span>Bạn bè</span></button>
+                <button id="nav-badges" onclick="switchTab('badges')" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-medal text-base mb-0.5"></i><span>Huy hiệu</span></button>
+                <button id="nav-profile" onclick="switchTab('profile')" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-user text-base mb-0.5"></i><span>Hồ sơ</span></button>
+                <button id="nav-settings" onclick="switchTab('settings')" class="flex flex-col items-center text-gray-400 hover:text-gray-200 transition"><i class="fa-solid fa-gear text-base mb-0.5"></i><span>Cài đặt</span></button>
             </div>
         </nav>
+    </div>
+
+    <!-- MODAL LÀM BÀI HỌC -->
+    <div id="lesson-modal" class="hidden fixed inset-0 bg-[#131f24] z-50 flex flex-col">
+        <div class="max-w-2xl w-full mx-auto p-4 flex items-center gap-4">
+            <button onclick="closeLesson()" class="text-gray-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex-1 h-3 bg-gray-800 rounded-full overflow-hidden">
+                <div id="lesson-progress" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+            </div>
+            <span class="text-red-400 font-black text-sm flex items-center gap-1"><i class="fa-solid fa-heart"></i> <span id="modal-hearts">10</span></span>
+        </div>
+        <div id="lesson-content" class="max-w-2xl w-full mx-auto flex-1 p-4 flex flex-col justify-center"></div>
+    </div>
+
+    <!-- MODAL XEM HỒ SƠ NGƯỜI DÙNG KHÁC -->
+    <div id="user-profile-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="game-card w-full max-w-md p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-2">
+                <span class="text-xs font-black text-cyan-400 uppercase">Hồ sơ thành viên</span>
+                <button onclick="closeUserProfileModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="other-profile-body" class="space-y-4"></div>
+        </div>
     </div>
 
     <script>
@@ -688,69 +488,94 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwT-HvLfAgRyc33z-mhRFF4lSW97xM_76JZkH_bLlPGYOIGNCDGlm4DKQeQ6xQDRqC0/exec";
-        const OTP_TTL_MS = 5 * 60 * 1000;
+        const USERS_STORAGE_KEY = 'english69_users';
+        const ACTIVE_USER_KEY = 'english69_active_user';
+        const CLASSES_STORAGE_KEY = 'english69_classes';
+        const SOCIAL_FOLLOW_KEY = 'english69_follows';
+        const NEWSFEED_STORAGE_KEY = 'english69_newsfeed';
+        const ACCOUNT_VAULT_KEY = 'english69_account_vault';
+        const LEADERBOARD_CYCLE_KEY = 'english69_lb_cycle';
 
+        // Dán Web App URL Google Apps Script của bạn vào đây để dùng OTP Gmail & đồng bộ đám mây
+        const APPS_SCRIPT_URL = "DÁN_WEB_APP_URL_CỦA_BẠN_VÀO_ĐÂY";
+        const OTP_TTL_MS = 5 * 60 * 1000;
         const MAX_LEVEL = 3600;
         const XP_PER_LEVEL = 100;
-        const WEEKLY_REBIRTH_XP_THRESHOLD = 5000;
-
-        const USERS_STORAGE_KEY = 'english69_users_v1';
-        const ACTIVE_USER_KEY = 'english69_active_user_v1';
-        const CLASSES_STORAGE_KEY = 'english69_classes_v1';
-        const SOCIAL_FOLLOW_KEY = 'english69_follows_v1';
-        const NEWSFEED_STORAGE_KEY = 'english69_newsfeed_v1';
-        const LEADERBOARD_SEASON_KEY = 'english69_lb_season_v1';
 
         let currentUserEmail = "";
-        let activeAssignmentContext = null;
-        let currentFeedFilter = 'all';
         let pendingResetEmailKey = "";
         let otpSession = { emailKey: "", otp: "", expiresAt: 0 };
+        let currentFeedFilter = 'all';
+        let activeAssignmentContext = null;
 
-        function getWeeklyLeaderboardCycleInfo(dateObj = new Date()) {
-            const d = new Date(dateObj.getTime());
-            const day = d.getDay();
-            const hours = d.getHours();
-            const minutes = d.getMinutes();
+        function normalizeEmailKey(email) {
+            return (email || "").trim().toLowerCase();
+        }
 
-            const resetAnchor = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17, 0, 0, 0);
-            resetAnchor.setDate(resetAnchor.getDate() - day);
+        function generateUserId() {
+            const users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '{}');
+            const usedIds = new Set(Object.values(users).map(u => u.userId));
+            let id = "";
+            do {
+                id = "USR-" + Math.floor(1000 + Math.random() * 9000);
+            } while (usedIds.has(id));
+            return id;
+        }
 
-            const isBeforeSunday17h = (day === 0) && (hours < 17 || (hours === 17 && minutes === 0));
-            if (isBeforeSunday17h) {
-                resetAnchor.setDate(resetAnchor.getDate() - 7);
-            }
+        function formatCompactNumber(num) {
+            return Number(num || 0).toLocaleString('vi-VN');
+        }
 
-            const nextResetDate = new Date(resetAnchor.getTime() + 7 * 24 * 60 * 60 * 1000);
-            const cycleId = `${resetAnchor.getFullYear()}-${String(resetAnchor.getMonth() + 1).padStart(2, '0')}-${String(resetAnchor.getDate()).padStart(2, '0')}_1700`;
-            return { cycleId, lastResetDate: resetAnchor, nextResetDate };
+        function computeLevelFromXp(xp) {
+            const val = Math.max(0, Number(xp || 0));
+            return Math.min(MAX_LEVEL, Math.floor(val / XP_PER_LEVEL) + 1);
         }
 
         function formatDateTimeVn(dateObj) {
-            return `${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')} ${String(dateObj.getDate()).padStart(2, '0')}/${String(dateObj.getMonth() + 1).padStart(2, '0')}/${dateObj.getFullYear()}`;
+            return new Date(dateObj).toLocaleString('vi-VN', {
+                hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
+            });
+        }
+
+        function getWeeklyLeaderboardCycleInfo(now = new Date()) {
+            const d = new Date(now);
+            const day = d.getDay(); // 0 = Chủ nhật
+            const lastSunday = new Date(d);
+            lastSunday.setDate(d.getDate() - day);
+            lastSunday.setHours(17, 0, 0, 0);
+            if (d < lastSunday) {
+                lastSunday.setDate(lastSunday.getDate() - 7);
+            }
+            const nextSunday = new Date(lastSunday);
+            nextSunday.setDate(lastSunday.getDate() + 7);
+            const cycleId = `${lastSunday.getFullYear()}-${String(lastSunday.getMonth() + 1).padStart(2, '0')}-${String(lastSunday.getDate()).padStart(2, '0')}`;
+            return { cycleId, lastResetDate: lastSunday, nextResetDate: nextSunday };
         }
 
         function enforceWeeklyLeaderboardReset() {
             const cycle = getWeeklyLeaderboardCycleInfo(new Date());
-            const storedCycle = localStorage.getItem(LEADERBOARD_SEASON_KEY);
-            if (!storedCycle) {
-                localStorage.setItem(LEADERBOARD_SEASON_KEY, cycle.cycleId);
+            const savedCycle = localStorage.getItem(LEADERBOARD_CYCLE_KEY);
+            if (!savedCycle) {
+                localStorage.setItem(LEADERBOARD_CYCLE_KEY, cycle.cycleId);
                 return false;
             }
-            if (storedCycle !== cycle.cycleId) {
-                const users = getUsersMap();
+            if (savedCycle !== cycle.cycleId) {
+                const users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '{}');
                 Object.keys(users).forEach(emailKey => {
                     const st = loadUserGameState(emailKey);
+                    if (st.xp > 5000 && st.lastRebirthCycleId !== savedCycle) {
+                        st.rebirth = Number(st.rebirth || 0) + 1;
+                        st.lastRebirthCycleId = savedCycle;
+                    }
                     st.xp = 0;
                     st.level = 1;
-                    localStorage.setItem(`english69_state_${emailKey}`, JSON.stringify(st));
+                    localStorage.setItem(`english69_state_${normalizeEmailKey(emailKey)}`, JSON.stringify(st));
                 });
-                if (currentUserEmail && users[currentUserEmail]) {
-                    gameState.xp = 0;
-                    gameState.level = 1;
+                if (currentUserEmail) {
+                    gameState = loadUserGameState(currentUserEmail);
                 }
-                localStorage.setItem(LEADERBOARD_SEASON_KEY, cycle.cycleId);
+                localStorage.setItem(LEADERBOARD_CYCLE_KEY, cycle.cycleId);
+                syncAccountVault(true);
                 return true;
             }
             return false;
@@ -758,68 +583,96 @@
 
         function grantWeeklyLeaderboardRebirthCheck() {
             if (!currentUserEmail) return null;
-
             const cycle = getWeeklyLeaderboardCycleInfo(new Date());
-            const currentXp = Number(gameState.xp || 0);
-            const lastCheckedCycle = gameState.lastRebirthCycleId || "";
-
-            // Mỗi chu kỳ tuần (1 tuần) chỉ xét 1 lần khi tham gia bảng xếp hạng:
-            // nếu có trên 5.000 XP (> 5000) thì nhận +1 Rebirth
-            if (lastCheckedCycle !== cycle.cycleId && currentXp > WEEKLY_REBIRTH_XP_THRESHOLD) {
+            if (Number(gameState.xp || 0) > 5000 && gameState.lastRebirthCycleId !== cycle.cycleId) {
                 gameState.rebirth = Number(gameState.rebirth || 0) + 1;
                 gameState.lastRebirthCycleId = cycle.cycleId;
-
-                if (!isTeacherAccount()) {
-                    gameState.coins = Number(gameState.coins || 0) + 100;
-                }
-
                 saveState();
-
-                if (typeof autoShareBadgeToFeed === "function") {
-                    autoShareBadgeToFeed(
-                        `Rebirth #${gameState.rebirth}`,
-                        `Đạt trên ${WEEKLY_REBIRTH_XP_THRESHOLD.toLocaleString('vi-VN')} XP trong tuần (${cycle.cycleId}) và nhận Rebirth #${gameState.rebirth}!`
-                    );
-                }
-
-                return {
-                    rebirth: gameState.rebirth,
-                    xp: currentXp,
-                    cycleId: cycle.cycleId
-                };
+                return { xp: gameState.xp, rebirth: gameState.rebirth };
             }
-
             return null;
         }
 
-        function formatCompactNumber(num) {
-            const n = Number(num || 0);
-            if (!Number.isFinite(n)) return "0";
-            if (Math.abs(n) >= 1e12) return `${(n / 1e12).toFixed(2)}T`;
-            if (Math.abs(n) >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
-            return n.toLocaleString('vi-VN');
-        }
-
-        function computeLevelFromXp(xp) {
-            const safeXp = Math.max(0, Number(xp || 0));
-            return Math.min(MAX_LEVEL, Math.floor(safeXp / XP_PER_LEVEL) + 1);
-        }
-
-        function normalizeEmailKey(rawEmail) {
-            const clean = (rawEmail || "").trim().toLowerCase();
-            const parts = clean.split("@");
-            if (parts.length !== 2) return clean;
-            let [local, domain] = parts;
-            if (domain === "googlemail.com") domain = "gmail.com";
-            if (domain === "gmail.com") {
-                local = local.split("+")[0].replace(/\./g, "");
+        function readAccountVault() {
+            try {
+                return JSON.parse(localStorage.getItem(ACCOUNT_VAULT_KEY) || '{"accounts":{}}');
+            } catch {
+                return { accounts: {} };
             }
-            return `${local}@${domain}`;
         }
 
-        function generateUserId() {
-            const rand = Math.floor(1000 + Math.random() * 9000);
-            return `USR-${rand}`;
+        function syncAccountVault(silent = true) {
+            const rawUsers = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '{}');
+            const vault = readAccountVault();
+            vault.accounts = vault.accounts || {};
+            Object.entries(rawUsers).forEach(([k, u]) => {
+                const canon = normalizeEmailKey((u && u.email) || k);
+                const rawSt = localStorage.getItem(`english69_state_${canon}`);
+                const st = rawSt ? JSON.parse(rawSt) : (vault.accounts[canon] && vault.accounts[canon].state) || createDefaultState();
+                vault.accounts[canon] = { user: { ...u, email: canon }, state: st };
+            });
+            vault.updatedAt = new Date().toISOString();
+            localStorage.setItem(ACCOUNT_VAULT_KEY, JSON.stringify(vault));
+            if (!silent) renderAccountVaultUI();
+            return vault;
+        }
+
+        function convertVaultToBackupPayload(vault) {
+            const users = {};
+            const states = {};
+            Object.entries(vault.accounts || {}).forEach(([k, entry]) => {
+                const canon = normalizeEmailKey(k);
+                if (entry && entry.user) users[canon] = entry.user;
+                if (entry && entry.state) states[canon] = entry.state;
+            });
+            return { app: "English69", version: 1, users, states };
+        }
+
+        function renderAccountVaultUI() {
+            const el = document.getElementById('vault-summary-text');
+            if (!el) return;
+            const users = getUsersMap();
+            const count = Object.keys(users).length;
+            el.innerText = `Đang lưu trữ an toàn ${count} tài khoản cùng toàn bộ tiến trình XP, xu, lớp học và đề tự tạo.`;
+        }
+
+        async function pushVaultToAppsScript() {
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("DÁN_WEB_APP_URL")) {
+                alert("⚠️ Bạn chưa dán Web App URL Google Apps Script vào APPS_SCRIPT_URL trong code!");
+                return;
+            }
+            try {
+                const payload = buildBackupPayload();
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "backup_vault", payload })
+                });
+                const data = await res.json();
+                if (data && data.ok) alert("✅ Đã đẩy toàn bộ khu lưu trữ lên Apps Script!");
+                else alert("❌ Lỗi đẩy dữ liệu: " + ((data && data.error) || "Không rõ"));
+            } catch (err) {
+                alert("❌ Lỗi kết nối Apps Script: " + err.message);
+            }
+        }
+
+        async function pullVaultFromAppsScript() {
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("DÁN_WEB_APP_URL")) {
+                alert("⚠️ Bạn chưa dán Web App URL Google Apps Script vào APPS_SCRIPT_URL trong code!");
+                return;
+            }
+            try {
+                const res = await fetch(`${APPS_SCRIPT_URL}?action=restore_vault`);
+                const data = await res.json();
+                if (data && data.ok && data.payload) {
+                    applyBackupPayload(data.payload);
+                    alert("✅ Đã tải và khôi phục dữ liệu từ Apps Script!");
+                } else {
+                    alert("❌ Không có dữ liệu sao lưu trên Apps Script.");
+                }
+            } catch (err) {
+                alert("❌ Lỗi kết nối Apps Script: " + err.message);
+            }
         }
 
         function getUsersMap() {
@@ -827,11 +680,11 @@
             const normalizedMap = {};
             let changed = false;
 
-            Object.entries(rawMap).forEach(([k, u]) => {
-                const canonKey = normalizeEmailKey(u.email || k);
-                if (canonKey !== k) changed = true;
+            Object.entries(rawMap).forEach(([key, u]) => {
+                if (!u || typeof u !== "object") { changed = true; return; }
+                const canonKey = normalizeEmailKey(u.email || key);
+                if (!canonKey) { changed = true; return; }
                 if (!u.userId) { u.userId = generateUserId(); changed = true; }
-                if (!u.role) { u.role = "Học sinh"; changed = true; }
                 if (typeof u.banned !== "boolean") { u.banned = false; changed = true; }
                 u.email = canonKey;
                 if (!normalizedMap[canonKey]) {
@@ -847,6 +700,7 @@
 
         function saveUsersMap(map) {
             localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map));
+            syncAccountVault(true);
         }
 
         currentUserEmail = normalizeEmailKey(localStorage.getItem(ACTIVE_USER_KEY) || "");
@@ -876,6 +730,7 @@
         }
 
         function buildBackupPayload() {
+            const vault = syncAccountVault(true);
             const users = getUsersMap();
             const states = {};
             Object.keys(users).forEach(emailKey => {
@@ -889,6 +744,7 @@
                 version: 1,
                 exportedAt: new Date().toISOString(),
                 activeUser: currentUserEmail || localStorage.getItem(ACTIVE_USER_KEY) || "",
+                accountVault: vault,
                 users,
                 states,
                 classes: getClassesList(),
@@ -921,7 +777,13 @@
                 jsonStr = new TextDecoder().decode(bytes);
             }
             const parsed = JSON.parse(jsonStr);
-            if (!parsed || typeof parsed !== "object" || !parsed.users || typeof parsed.users !== "object") {
+            if (!parsed || typeof parsed !== "object") {
+                throw new Error("Định dạng mã/file sao lưu không hợp lệ.");
+            }
+            if (parsed.accounts && !parsed.users) {
+                return convertVaultToBackupPayload(parsed);
+            }
+            if (!parsed.users || typeof parsed.users !== "object") {
                 throw new Error("Định dạng mã/file sao lưu không hợp lệ.");
             }
             return parsed;
@@ -934,7 +796,7 @@
                 const canonKey = normalizeEmailKey((u && u.email) || k);
                 mergedUsers[canonKey] = { ...u, email: canonKey };
             });
-            saveUsersMap(mergedUsers);
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(mergedUsers));
 
             if (payload.states && typeof payload.states === "object") {
                 Object.entries(payload.states).forEach(([k, st]) => {
@@ -971,6 +833,8 @@
                 saveNewsfeedList(combined.slice(0, 150));
             }
 
+            syncAccountVault(true);
+
             const targetLoginEmail = normalizeEmailKey(payload.activeUser || Object.keys(payload.users)[0] || "");
             if (targetLoginEmail && mergedUsers[targetLoginEmail]) {
                 enterMainApp(targetLoginEmail);
@@ -987,7 +851,7 @@
             if (box) box.value = code;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(code).then(() => {
-                    alert("✅ Đã copy mã sao lưu! Sang Google Chrome, dán vào ô 'Khôi phục dữ liệu' để đăng nhập & giữ nguyên tiến trình.");
+                    alert("✅ Đã copy mã khu lưu trữ tài khoản!");
                 }).catch(() => {
                     alert("ℹ️ Mã sao lưu đã hiện trong ô bên dưới, hãy copy thủ công.");
                 });
@@ -1002,7 +866,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = `english69-backup-${getLocalDateKey()}.json`;
+            a.download = `english69-account-vault-${getLocalDateKey()}.json`;
             a.click();
             URL.revokeObjectURL(url);
         }
@@ -1013,7 +877,7 @@
             try {
                 const payload = decodeBackupInput(raw);
                 applyBackupPayload(payload);
-                alert("✅ Đã khôi phục tài khoản và toàn bộ dữ liệu thành công!");
+                alert("✅ Đã khôi phục khu lưu trữ tài khoản và toàn bộ dữ liệu thành công!");
             } catch (err) {
                 alert("❌ Không thể khôi phục: " + err.message);
             }
@@ -1027,7 +891,7 @@
                 try {
                     const payload = decodeBackupInput(String(reader.result || ""));
                     applyBackupPayload(payload);
-                    alert("✅ Đã nhập file sao lưu và khôi phục tài khoản thành công!");
+                    alert("✅ Đã nhập file khu lưu trữ tài khoản thành công!");
                 } catch (err) {
                     alert("❌ File không hợp lệ: " + err.message);
                 }
@@ -1063,6 +927,7 @@
                 if (isAdm) nonAdminNote.classList.add('hidden');
                 else nonAdminNote.classList.remove('hidden');
             }
+            renderAccountVaultUI();
         }
 
         function adminDeleteTargetUserData() {
@@ -1137,6 +1002,7 @@
             renderClassesView();
             renderLeaderboardView();
             renderSocialView();
+            renderAccountVaultUI();
             alert(`✅ Đã xóa toàn bộ tiến trình và dữ liệu của ${targetUser.role} "${targetUser.username}" (${targetUser.userId}). Dữ liệu của ADMIN được giữ nguyên.`);
         }
 
@@ -1395,6 +1261,7 @@
             }
 
             syncSettingsRoleUI();
+            syncAccountVault(true);
 
             const mapSub = document.getElementById('map-subtitle');
             if (mapSub) {
@@ -1413,6 +1280,7 @@
         }
 
         function logoutUser() {
+            syncAccountVault(true);
             localStorage.removeItem(ACTIVE_USER_KEY);
             currentUserEmail = "";
             document.getElementById('app-shell').classList.add('hidden');
@@ -2042,6 +1910,7 @@
             const stState = loadUserGameState(studentEmail);
             stState.coins = (stState.coins || 0) + amount;
             localStorage.setItem(`english69_state_${normalizeEmailKey(studentEmail)}`, JSON.stringify(stState));
+            syncAccountVault(true);
 
             amountEl.value = "";
             renderClassesView();
@@ -2467,8 +2336,15 @@
         function loadUserGameState(email) {
             const canon = normalizeEmailKey(email);
             const raw = localStorage.getItem(`english69_state_${canon}`) || localStorage.getItem(`english69_state_${email}`);
-            const parsed = raw ? JSON.parse(raw) : createDefaultState();
-            const merged = { ...createDefaultState(), ...parsed, boosts: { ...createDefaultState().boosts, ...(parsed.boosts || {}) } };
+            let parsed = raw ? JSON.parse(raw) : null;
+            if (!parsed) {
+                const vault = readAccountVault();
+                if (vault.accounts && vault.accounts[canon] && vault.accounts[canon].state) {
+                    parsed = vault.accounts[canon].state;
+                }
+            }
+            const base = parsed || createDefaultState();
+            const merged = { ...createDefaultState(), ...base, boosts: { ...createDefaultState().boosts, ...(base.boosts || {}) } };
             merged.level = computeLevelFromXp(merged.xp);
             merged.rebirth = Number(merged.rebirth || 0);
             merged.lastRebirthCycleId = String(merged.lastRebirthCycleId || "");
@@ -2482,6 +2358,7 @@
             if (currentUserEmail) {
                 localStorage.setItem(`english69_state_${normalizeEmailKey(currentUserEmail)}`, JSON.stringify(gameState));
             }
+            syncAccountVault(true);
             updateHUD();
         }
 
@@ -3006,9 +2883,10 @@ D. leave`;
             if (tab === 'badges') renderBadges();
             if (tab === 'profile') updateProfileStats();
             if (tab === 'settings') {
+                syncAccountVault(true);
                 syncSettingsRoleUI();
                 const box = document.getElementById('settings-backup-box');
-                if (box && !box.value) box.value = encodeBackupCode();
+                if (box) box.value = encodeBackupCode();
             }
         }
 
@@ -3350,6 +3228,7 @@ D. leave`;
                 </div>`;
         }
 
+        syncAccountVault(true);
         enforceWeeklyLeaderboardReset();
         if (currentUserEmail && getUsersMap()[currentUserEmail]) {
             enterMainApp(currentUserEmail);
