@@ -463,7 +463,7 @@
                 <div class="bg-[#202f36] p-6 rounded-2xl border border-gray-800 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-2xl font-black text-white"><i class="fa-solid fa-ranking-star text-yellow-400"></i> Bảng Xếp Hạng Tuần</h2>
-                        <p id="leaderboard-subtitle" class="text-xs sm:text-sm text-gray-400 mt-1">Tự động reset vào 17:00 Chủ nhật hằng tuần • Trên 5.000 XP nhận Rebirth • Max Lv.3600.</p>
+                        <p id="leaderboard-subtitle" class="text-xs sm:text-sm text-gray-400 mt-1">Tự động reset vào 17:00 Chủ nhật hằng tuần • Mỗi tuần xét 1 lần: trên 5.000 XP nhận Rebirth • Max Lv.3600.</p>
                         <p id="leaderboard-reset-info" class="text-xs font-bold text-amber-300 mt-1.5"></p>
                     </div>
                     <span id="leaderboard-total-badge" class="px-3 py-1 rounded-full bg-gray-800 text-xs font-extrabold text-cyan-300">0 người dùng</span>
@@ -693,7 +693,7 @@
 
         const MAX_LEVEL = 3600;
         const XP_PER_LEVEL = 100;
-        const REBIRTH_XP_THRESHOLD = 5000;
+        const WEEKLY_REBIRTH_XP_THRESHOLD = 5000;
 
         const USERS_STORAGE_KEY = 'english69_users_v1';
         const ACTIVE_USER_KEY = 'english69_active_user_v1';
@@ -744,13 +744,11 @@
                     const st = loadUserGameState(emailKey);
                     st.xp = 0;
                     st.level = 1;
-                    st.lastRebirthXpMark = 0;
                     localStorage.setItem(`english69_state_${emailKey}`, JSON.stringify(st));
                 });
                 if (currentUserEmail && users[currentUserEmail]) {
                     gameState.xp = 0;
                     gameState.level = 1;
-                    gameState.lastRebirthXpMark = 0;
                 }
                 localStorage.setItem(LEADERBOARD_SEASON_KEY, cycle.cycleId);
                 return true;
@@ -758,17 +756,18 @@
             return false;
         }
 
-        function grantLeaderboardRebirthIfEligible() {
+        function grantWeeklyLeaderboardRebirthCheck() {
             if (!currentUserEmail) return null;
 
+            const cycle = getWeeklyLeaderboardCycleInfo(new Date());
             const currentXp = Number(gameState.xp || 0);
-            const currentRebirth = Number(gameState.rebirth || 0);
-            const lastMark = Number(gameState.lastRebirthXpMark || 0);
-            const nextThreshold = Math.max(REBIRTH_XP_THRESHOLD, lastMark + REBIRTH_XP_THRESHOLD);
+            const lastCheckedCycle = gameState.lastRebirthCycleId || "";
 
-            if (currentXp > REBIRTH_XP_THRESHOLD && currentXp > nextThreshold) {
-                gameState.rebirth = currentRebirth + 1;
-                gameState.lastRebirthXpMark = nextThreshold;
+            // Mỗi chu kỳ tuần (1 tuần) chỉ xét 1 lần khi tham gia bảng xếp hạng:
+            // nếu có trên 5.000 XP (> 5000) thì nhận +1 Rebirth
+            if (lastCheckedCycle !== cycle.cycleId && currentXp > WEEKLY_REBIRTH_XP_THRESHOLD) {
+                gameState.rebirth = Number(gameState.rebirth || 0) + 1;
+                gameState.lastRebirthCycleId = cycle.cycleId;
 
                 if (!isTeacherAccount()) {
                     gameState.coins = Number(gameState.coins || 0) + 100;
@@ -779,13 +778,14 @@
                 if (typeof autoShareBadgeToFeed === "function") {
                     autoShareBadgeToFeed(
                         `Rebirth #${gameState.rebirth}`,
-                        `Đã tham gia Bảng xếp hạng với hơn ${REBIRTH_XP_THRESHOLD.toLocaleString('vi-VN')} XP và đạt Rebirth #${gameState.rebirth}!`
+                        `Đạt trên ${WEEKLY_REBIRTH_XP_THRESHOLD.toLocaleString('vi-VN')} XP trong tuần (${cycle.cycleId}) và nhận Rebirth #${gameState.rebirth}!`
                     );
                 }
 
                 return {
                     rebirth: gameState.rebirth,
-                    xp: currentXp
+                    xp: currentXp,
+                    cycleId: cycle.cycleId
                 };
             }
 
@@ -1590,7 +1590,7 @@
 
         function renderLeaderboardView() {
             const didReset = enforceWeeklyLeaderboardReset();
-            const rebirthReward = grantLeaderboardRebirthIfEligible();
+            const rebirthReward = grantWeeklyLeaderboardRebirthCheck();
             if (didReset || rebirthReward) updateHUD();
 
             const listEl = document.getElementById('leaderboard-list');
@@ -1609,8 +1609,8 @@
 
             if (subEl) {
                 subEl.innerText = isAdm
-                    ? `Quyền ADMIN: Bảng xếp hạng reset sau 17:00 Chủ nhật • Trên 5.000 XP nhận Rebirth • Max Lv.${MAX_LEVEL}.`
-                    : `Tự động reset vào 17:00 Chủ nhật hằng tuần • Trên 5.000 XP nhận Rebirth • Max Lv.${MAX_LEVEL}.`;
+                    ? `Quyền ADMIN: Reset 17:00 Chủ nhật • Mỗi tuần xét 1 lần: trên 5.000 XP nhận Rebirth • Max Lv.${MAX_LEVEL}.`
+                    : `Tự động reset vào 17:00 Chủ nhật hằng tuần • Mỗi tuần xét 1 lần: trên 5.000 XP nhận Rebirth • Max Lv.${MAX_LEVEL}.`;
             }
 
             const rows = Object.entries(users).map(([emailKey, u]) => {
@@ -1695,7 +1695,7 @@
 
             if (rebirthReward) {
                 setTimeout(() => {
-                    alert(`🌀 Chúc mừng! Bạn đã tham gia Bảng xếp hạng với ${formatCompactNumber(rebirthReward.xp)} XP (> 5.000 XP) và nhận được Rebirth #${rebirthReward.rebirth}!`);
+                    alert(`🌀 Chúc mừng! Tuần này bạn có ${formatCompactNumber(rebirthReward.xp)} XP (> 5.000 XP) và nhận được Rebirth #${rebirthReward.rebirth}!`);
                 }, 80);
             }
         }
@@ -2454,7 +2454,7 @@
 
         function createDefaultState() {
             return {
-                currentGrade: 9, level: 1, xp: 0, rebirth: 0, lastRebirthXpMark: 0,
+                currentGrade: 9, level: 1, xp: 0, rebirth: 0, lastRebirthCycleId: "",
                 streak: 0, lastStudyDate: null, coins: 60, hearts: 10, maxHearts: 10, shield: false,
                 completedUnits: { 6: [], 7: [], 8: [], 9: [], custom: [] },
                 customUnits: [],
@@ -2471,7 +2471,7 @@
             const merged = { ...createDefaultState(), ...parsed, boosts: { ...createDefaultState().boosts, ...(parsed.boosts || {}) } };
             merged.level = computeLevelFromXp(merged.xp);
             merged.rebirth = Number(merged.rebirth || 0);
-            merged.lastRebirthXpMark = Number(merged.lastRebirthXpMark || 0);
+            merged.lastRebirthCycleId = String(merged.lastRebirthCycleId || "");
             return merged;
         }
 
